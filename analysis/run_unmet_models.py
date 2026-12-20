@@ -23,8 +23,21 @@ Test 2 (added Dec 19 after Test 1 showed Hazus misses flood-driven storms; rules
   n_flood_events, noaa_flood_damage, n_surge_events, noaa_surge_damage (from build_noaa_flood_county.py).
   The baseline A stays the Hazus-only ratio, so Test 1 and Test 2 share one yardstick.
 
+Test 3 (added Dec 19-20, rules fixed before running it): EARLY-ONLY inputs, all known by landfall:
+  Test 1 inputs + CDC/ATSDR SVI (svi_overall, svi_socioeconomic, svi_pct_65plus, svi_pct_mobile_homes)
+  + slosh_surge_ft (NHC P-Surge 10%-exceedance surge forecast). No NOAA Storm Events or NFIP inputs.
+  Missing values (SVI for Puerto Rico / Virgin Islands; storms absent from the P-Surge archive) stay missing:
+  the boosted trees handle them natively; the Poisson regression fills them with the training median.
+  Same rows, methods (A, B, C), scores and 95% ranges as Tests 1 and 2.
+
+Diagnostic (added Dec 20 at a teammate's suggestion, rules fixed before running it): --total uses the Test 1 inputs
+  and methods but changes the TARGET to owner total need = FEMA-inspected owner damage (aid + unmet need), to ask
+  whether unmet need is hard to predict because of the storm or because of how aid is paid out.
+
 Usage:  cd data && python3 run_unmet_models.py            Test 1, writes results_unmet/
         cd data && python3 run_unmet_models.py --flood    Test 2, writes results_unmet_flood/
+        cd data && python3 run_unmet_models.py --early    Test 3, writes results_unmet_early/
+        cd data && python3 run_unmet_models.py --total    diagnostic, writes results_total_need/
 (needs pandas, numpy, scipy, scikit-learn)
 """
 import os, sys
@@ -35,10 +48,13 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import PoissonRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.impute import SimpleImputer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FLOOD = "--flood" in sys.argv
-OUT = os.path.join(HERE, "results_unmet_flood" if FLOOD else "results_unmet")
+EARLY = "--early" in sys.argv
+TOTAL = "--total" in sys.argv
+OUT = os.path.join(HERE, "results_total_need" if TOTAL else "results_unmet_early" if EARLY else "results_unmet_flood" if FLOOD else "results_unmet")
 os.makedirs(OUT, exist_ok=True)
 HZ = ["EconLoss", "Affected", "Minor", "Major", "Destroyed", "DisplacedHouseholds", "ShelterNeeds", "Households"]
 FEATS = ["hazus_" + c for c in HZ] + ["near_land_max_wind_kt"]
@@ -53,20 +69,34 @@ if FLOOD:
     assert d[NOAA].notna().all().all(), "some counties have no NOAA flood row"
     FEATS = FEATS + NOAA
     print("Test 2: Hazus + NOAA flooding inputs")
+EARLY_COLS = ["svi_overall", "svi_socioeconomic", "svi_pct_65plus", "svi_pct_mobile_homes", "slosh_surge_ft"]
+if EARLY:
+    d["county_fips"] = d.county_fips.str.zfill(5)
+    for f in ["svi_county.csv", "psurge_county.csv"]:
+        e = pd.read_csv(os.path.join(HERE, "unmet_county", f), dtype={"county_fips": str})
+        e["county_fips"] = e.county_fips.str.zfill(5)
+        e = e[["storm", "year", "state", "county_fips"] + [c for c in EARLY_COLS if c in e.columns]]
+        d = d.merge(e, on=["storm", "year", "state", "county_fips"], how="left", validate="one_to_one")
+    FEATS = FEATS + EARLY_COLS
+    print("Test 3: early-only inputs (Hazus, wind, SVI, SLOSH P-Surge); missing values: "
+          + ", ".join(f"{c} {int(d[c].isna().sum())}" for c in EARLY_COLS))
 d["storm_id"] = d.storm + " " + d.year.astype(str)
 for c in FEATS:
-    d[c] = pd.to_numeric(d[c], errors="coerce").fillna(0)
-y = d.owner_unmet_need.astype(float).values
+    d[c] = pd.to_numeric(d[c], errors="coerce")
+    if not (EARLY and c in EARLY_COLS):
+        d[c] = d[c].fillna(0)
+TARGET = "owner_totalDamage" if TOTAL else "owner_unmet_need"
+y = d[TARGET].astype(float).values
 X = np.log1p(d[FEATS].clip(lower=0).values)
 storms = d.storm_id.values
 print(f"{len(d)} counties, {d.storm_id.nunique()} hurricanes, {d.groupby(['storm_id', 'state']).ngroups} storm-states; "
-      f"total owner unmet need ${y.sum():,.0f}")
+      f"target {TARGET}, total ${y.sum():,.0f}")
 if d.storm_id.nunique() < 3:
     raise SystemExit("Fewer than 3 hurricanes: stop rule says fall back to a proof of concept.")
 
 
 def models():
-    return {"B_poisson": make_pipeline(StandardScaler(), PoissonRegressor(alpha=1.0, max_iter=1000)),
+    return {"B_poisson": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), PoissonRegressor(alpha=1.0, max_iter=1000)),
             "C_boosted": HistGradientBoostingRegressor(loss="poisson", max_iter=200, max_depth=3,
                                                        learning_rate=0.05, min_samples_leaf=20, random_state=0)}
 
@@ -117,11 +147,11 @@ for k, r in full.items():
 res = pd.DataFrame(rows)
 res.to_csv(os.path.join(OUT, "metrics.csv"), index=False)
 
-o = d[["storm", "year", "state", "county_fips", "owner_unmet_need"]].copy()
+o = d[["storm", "year", "state", "county_fips", TARGET]].copy()
 for k, p in pred.items():
     o["pred_" + k] = p.round()
 o.to_csv(os.path.join(OUT, "predictions_held_out.csv"), index=False)
-st = o.groupby(["storm", "year"])[["owner_unmet_need"] + ["pred_" + k for k in pred]].sum().round()
+st = o.groupby(["storm", "year"])[[TARGET] + ["pred_" + k for k in pred]].sum().round()
 st.to_csv(os.path.join(OUT, "storm_totals_held_out.csv"))
 
 print("\nEach hurricane held out:")
