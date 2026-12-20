@@ -12,7 +12,7 @@ After a hurricane, FEMA inspects damaged homes and pays for some repairs. **Owne
 
 Our tool does two things:
 
-1. **An early estimate:** a county-level estimate of owner unmet need right after a hurricane, from public data (the demo page and `predict_unmet_need.py`).
+1. **An early estimate:** a county-level estimate of owner unmet need right after a hurricane, from Hazus and wind only, which exist soon after landfall (the demo page's form and `predict_unmet_need.py` without `--flood`; the form's model is exported by `analysis/export_demo_model.py`).
 2. **An honest data test:** a fair test of which data that estimate can rely on, and of any new dataset (`test_new_data.py`).
 
 We tested three kinds of data:
@@ -108,7 +108,8 @@ python3 run_unmet_models.py --early   # Test 3, writes results_unmet_early/
 python3 run_unmet_models.py --total   # check: total need (aid + unmet), writes results_total_need/
 python3 test_new_data.py unmet_county/noaa_flood_county.csv --name noaa_flood   # data tester, see above
 python3 feature_weights.py            # feature weights for Tests 1-3, writes results_feature_weights/
-python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110 --flood flood.csv   # new storm
+python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
+python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
 ```
 
 Needs Python 3 with pandas, numpy, scipy, scikit-learn and requests (and geopandas for the surge script). The downloaded tables are included in `analysis/unmet_county/`, so the models can be re-run without downloading.
