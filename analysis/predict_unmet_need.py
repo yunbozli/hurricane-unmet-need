@@ -13,6 +13,7 @@ What it does
   with the same settings as the tests in run_unmet_models.py, then predicts each county in the Hazus file.
   With --flood it uses the boosted-tree model with flood inputs (Test 2, the best on held-out storms);
   without it, the Hazus-only boosted model (Test 1). It always also gives the simple ratio baseline.
+  For a true early estimate, leave out --flood: NOAA flood records are published months after a storm.
 
 Limits (print with every run): tested error is large (typical county error about $8-10 million; storm totals
 typically off by about 80%), and record flood storms like Harvey are badly under-predicted. Use as a first
