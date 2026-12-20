@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which early data can estimate hurricane unmet need?</title>
+<title>Hurricane unmet housing need: early estimate and data test</title>
 <meta name="claude:search" content="A simple student-made page for a model that predicts FEMA-recorded owner unmet housing need after hurricanes, county by county, from Hazus damage estimates and NOAA flood records. It has storm totals, a county table, a scatter plot, a form to run the model, and an accuracy table.">
 <style>
 :root{color-scheme:light dark}
@@ -33,8 +33,8 @@ button{width:auto;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
-<h1>Which early data can estimate hurricane unmet housing need?</h1>
-<p>After a hurricane, FEMA inspects damaged homes and pays for some repairs. <b>Owner unmet need</b> is the inspected damage FEMA's repair money did not cover. HUD uses unmet need to set recovery funding, but the real numbers take months. We built a fair test of which data can estimate it earlier, county by county: FEMA's <b>Hazus</b> damage estimates, the storm's wind, <b>NOAA flood records</b>, the <b>CDC Social Vulnerability Index</b> and NHC's <b>SLOSH storm-surge forecast</b>. Every number below comes from a test where the model never saw that hurricane: it was trained on the other 16. <b>The answer so far:</b> none of the data available by landfall captures flood-driven need, so early flood and rainfall information is the gap to fill first (part 5). Anyone can test a new dataset the same way (part 6).</p>
+<h1>Estimating hurricane unmet housing need early, and testing which data it can rely on</h1>
+<p>After a hurricane, FEMA inspects damaged homes and pays for some repairs. <b>Owner unmet need</b> is the inspected damage FEMA's repair money did not cover. HUD uses unmet need to set recovery funding, but the real numbers take months. Our tool does two things: it gives an <b>early, county-level estimate</b> of unmet need (part 4), and it <b>tests honestly which data that estimate can rely on</b>: FEMA's <b>Hazus</b> damage estimates, the storm's wind, <b>NOAA flood records</b>, the <b>CDC Social Vulnerability Index</b> and NHC's <b>SLOSH storm-surge forecast</b> (part 5), plus any new dataset (part 6). Every number below comes from a test where the model never saw that hurricane: it was trained on the other 16. <b>What the tool found:</b> the early estimate is a rough guide, and it is weakest exactly when need is largest, because no data available by landfall captures flooding. Early flood and rainfall data is what would improve it most.</p>
 <p class="note">Team MBHS T, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. Data: 666 counties from 17 hurricanes, 2012&ndash;2022 (FEMA Housing Assistance, FEMA Hazus Loss Library, NOAA Storm Events). Owners only: FEMA records damage dollars for owners, not renters.</p>
 
 <h2>1. Whole storms (17 hurricanes)</h2>

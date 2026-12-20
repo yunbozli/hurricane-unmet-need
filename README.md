@@ -8,13 +8,18 @@
 
 After a hurricane, FEMA inspects damaged homes and pays for some repairs. **Owner unmet need** is the inspected damage that FEMA's repair money did not cover. HUD uses unmet need to set recovery funding, but the real numbers take months.
 
-This project is a **diagnostic**: a fair test of **which public data, available early, can estimate county unmet need, and which can't**. We tested three kinds of data:
+Our tool does two things:
+
+1. **An early estimate:** a county-level estimate of owner unmet need right after a hurricane, from public data (the demo page and `predict_unmet_need.py`).
+2. **An honest data test:** a fair test of which data that estimate can rely on, and of any new dataset (`test_new_data.py`).
+
+We tested three kinds of data:
 
 - FEMA **Hazus** damage estimates (summed from census tracts to counties) and the storm's maximum wind near land (NOAA IBTrACS) (Test 1),
 - **NOAA Storm Events** flood and storm-surge records (Test 2; published months after a storm, so it asks "would flood data help if we had it early?"),
 - the **CDC/ATSDR Social Vulnerability Index** and NHC's **SLOSH-based P-Surge storm-surge forecast** (Test 3; both known by landfall).
 
-**Answer so far:** none of the data available by landfall captures flood-driven need. Flood records help a little but come months later. Early flood and rainfall information is the gap to fill first.
+**What the tool found:** the early estimate is a rough guide (typical county error 17% lower than a simple ratio, but not certainly better), and it is weakest exactly when need is largest: none of the data available by landfall captures flood-driven need. Flood records help a little but come months later. Early flood and rainfall data is what would improve the estimate most, which tells FEMA and HUD which data early estimates need most.
 
 The **data tester** (`analysis/test_new_data.py`) lets anyone run the same test on a new county dataset; see below.
 
