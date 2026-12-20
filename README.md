@@ -1,8 +1,10 @@
-# [Project title]
+# NeedCast
+
+**Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance**
 
 **Live demo:** open `index.html`, or the GitHub Pages link for this repository.
 
-2027 Presidential SI Challenge, Trailblazer Track. Team MBHS T, Montgomery Blair High School.
+2027 Presidential SI Challenge, Trailblazer Track. Team MBHS-TRAIL, Montgomery Blair High School.
 
 ## What it does
 
