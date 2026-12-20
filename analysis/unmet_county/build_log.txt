@@ -1,0 +1,31 @@
+Storm-states with a FEMA survivor program and a Hazus run: 37 (17 hurricanes)
+   owner 4086: 1 county names not in the declaration list (Butler County); 1 registrations dropped
+   renter 4086: 1 county names not in the declaration list (Crawford County); 1 registrations dropped
+   renter 4085: 1 county names not in the declaration list (Burlington County); 1 registrations dropped
+   owner 4280: 1 county names not in the declaration list (Oconee County); 1 registrations dropped
+   owner 4285: 2 county names not in the declaration list (Statewide, Charleston County); 2 registrations dropped
+   renter 4285: 1 county names not in the declaration list (Berkeley County); 1 registrations dropped
+   owner 4286: 1 county names not in the declaration list (Cumberland County); 1 registrations dropped
+   renter 4332: 1 county names not in the declaration list (Evangeline Parish); 1 registrations dropped
+   owner 4337: 10 county names not in the declaration list (Bulloch County, Lowndes County, Fajardo Municipio, Guayama Municipio, Humacao Municipio...); 10 registrations dropped
+   renter 4337: 7 county names not in the declaration list (Anasco Municipio, Fajardo Municipio, San Juan Municipio, Dougherty County, Chatham County...); 13 registrations dropped
+   owner 4338: 2 county names not in the declaration list (Volusia County, Statewide); 2 registrations dropped
+   owner 4339: 1 county names not in the declaration list (Statewide); 1 registrations dropped
+   renter 4393: 2 county names not in the declaration list (Greenwood County, Horry County); 2 registrations dropped
+   renter 4399: 1 county names not in the declaration list (Bacon County); 1 registrations dropped
+   renter 4611: 2 county names not in the declaration list (Oktibbeha County, Lafayette County); 2 registrations dropped
+   renter 4675: 1 county names not in the declaration list (Seminole Tribe of Florida); 2 registrations dropped
+   owner 4673: 2 county names not in the declaration list (Tampa Reservation, Gilmer County); 2 registrations dropped
+   renter 4673: 1 county names not in the declaration list (Highland County); 1 registrations dropped
+FEMA counties: 684; with no Hazus result (outside the Hazus study area): 18 (holding 97,882 owner registrations); these are kept but marked
+Usable rows (FEMA + Hazus): 666 counties, 17 hurricanes, 37 storm-states
+Owner unmet need in usable rows: $5,659,079,510; counties with $0: 5
+county_table.csv SHA-256 4f1602f585b85c6b048f24feb28620442067ed8b6a8db1ed38d9b453be557475
+
+--- NOAA flood inputs ---
+NWS zone-county file: bp16ap26.dbx
+Flood/surge events matched to a hurricane county: 869; zone events with no county in the NWS file: 369
+Events matched to more than one hurricane (overlapping windows): 0
+Counties with any NOAA flooding: 312; with surge: 84 of 684
+Per hurricane, counties with flooding or surge: DEBBY 2012: 17/22, DELTA 2020: 0/12, FIONA 2022: 16/78, FLORENCE 2018: 40/42, HARVEY 2017: 36/41, HERMINE 2016: 9/11, IAN 2022: 14/30, IDA 2021: 10/33, IRMA 2017: 38/69, ISAAC 2012: 16/48, LAURA 2020: 2/21, MARIA 2017: 42/81, MATTHEW 2016: 75/95, MICHAEL 2018: 4/32, SALLY 2020: 8/8, SANDY 2012: 32/42, ZETA 2020: 2/19
+noaa_flood_county.csv SHA-256 1a1f4bb077e1f319e54b8f26bad37f6c4b200c29956041d11f805eeda908c142

@@ -1,0 +1,4 @@
+method,county_MAE,MAE_95,skill_vs_baseline,skill_95,county_spearman,spearman_95,storm_total_error_median
+A_ratio,11337457,"(5552171, 17887184)",0.0,"(np.float64(0.0), np.float64(0.0))",0.631,"(np.float64(0.399), np.float64(0.791))",0.783
+B_poisson,11549199,"(7075542, 16661462)",-0.019,"(np.float64(-0.602), np.float64(0.328))",0.335,"(np.float64(0.175), np.float64(0.527))",0.891
+C_boosted,9455551,"(5442623, 14618067)",0.166,"(np.float64(-0.272), np.float64(0.417))",0.492,"(np.float64(0.313), np.float64(0.68))",0.792
