@@ -6,12 +6,17 @@
 
 ## What it does
 
-After a hurricane, FEMA inspects damaged homes and pays for some repairs. **Owner unmet need** is the inspected damage that FEMA's repair money did not cover. HUD uses unmet need to set recovery funding, but the real numbers take months. We test whether it can be estimated earlier, county by county, from:
+After a hurricane, FEMA inspects damaged homes and pays for some repairs. **Owner unmet need** is the inspected damage that FEMA's repair money did not cover. HUD uses unmet need to set recovery funding, but the real numbers take months.
 
-- FEMA **Hazus** damage estimates (summed from census tracts to counties),
-- the storm's maximum wind near land (NOAA IBTrACS),
-- **NOAA Storm Events** flood and storm-surge records (Test 2; published months after a storm),
+This project is a **diagnostic**: a fair test of **which public data, available early, can estimate county unmet need, and which can't**. We tested three kinds of data:
+
+- FEMA **Hazus** damage estimates (summed from census tracts to counties) and the storm's maximum wind near land (NOAA IBTrACS) (Test 1),
+- **NOAA Storm Events** flood and storm-surge records (Test 2; published months after a storm, so it asks "would flood data help if we had it early?"),
 - the **CDC/ATSDR Social Vulnerability Index** and NHC's **SLOSH-based P-Surge storm-surge forecast** (Test 3; both known by landfall).
+
+**Answer so far:** none of the data available by landfall captures flood-driven need. Flood records help a little but come months later. Early flood and rainfall information is the gap to fill first.
+
+The **data tester** (`analysis/test_new_data.py`) lets anyone run the same test on a new county dataset; see below.
 
 Data: 666 counties from 17 hurricanes, 2012–2022, that have both FEMA Housing Assistance data and a Hazus result. Owners only: FEMA records damage dollars for owners, not renters.
 
@@ -28,9 +33,59 @@ Every result comes from a test where the model never saw that hurricane: each hu
 
 - Hazus alone does no better than a simple ratio. Adding NOAA flood records cuts county error by about a quarter, though the 95% range still just includes no improvement.
 - Inputs known by landfall (Test 3) did not help: large forecast surges (Laura, Michael, over 20 ft) did not mean large unmet need, and Ian (24 ft forecast, $1.06B actual) was still predicted at $147M.
-- Overall, with 17 hurricanes no model can be told apart from the simple ratio.
+- Overall, with 17 hurricanes no model can be told apart from the simple ratio. "Did not help" means we found no evidence it helps, not proof that it never could.
 - Check: predicting total need (FEMA-inspected damage = aid + unmet need) instead gave nearly identical results (ranks counties 0.51 vs. 0.49; Harvey $2.18B actual, $205M predicted), so the difficulty is in the early damage data, not in how aid is paid out.
 - Record flood storms are badly under-predicted: Harvey 2017 had $1.28B of owner unmet need and was predicted at $161M. 95% of Harvey's unmet need was in counties where Hazus estimated under $1M of loss: Hazus's wind-based estimates miss flood damage.
+
+### What the model leans on (feature weights)
+
+How much weight the trained boosted-trees model gives each input, measured on hurricanes it never saw: the % rise in held-out county error when that one input is scrambled (replaced with values from random counties), summed over all 17 held-out hurricanes. Bigger = the model relies on it more; negative = scrambling it made predictions slightly better, so on unseen storms it added noise. Bold: 5% or more. (`analysis/feature_weights.py`)
+
+| Input | Test 1 (Hazus + wind) | Test 2 (+ NOAA flood) | Test 3 (+ SVI + surge) |
+|---|---|---|---|
+| Hazus economic loss ($) | -7.7% | -2.6% | +0.3% |
+| Hazus homes affected | 0.0% | +0.2% | -0.9% |
+| Hazus homes, minor damage | -3.1% | -0.3% | +1.4% |
+| Hazus homes, major damage | +2.9% | **+5.2%** | +2.0% |
+| Hazus homes destroyed | -2.5% | -4.9% | +2.8% |
+| Hazus displaced households | -0.7% | +2.3% | +0.4% |
+| Hazus shelter needs | +2.8% | -0.2% | 0.0% |
+| Households in county (county size) | **+23.9%** | **+16.7%** | -1.2% |
+| Max wind near land | +1.9% | -0.5% | -5.3% |
+| NOAA flood events | — | +0.2% | — |
+| NOAA flood damage ($) | — | **+5.9%** | — |
+| NOAA surge events | — | -0.1% | — |
+| NOAA surge damage ($) | — | +0.5% | — |
+| SVI overall | — | — | +1.5% |
+| SVI socioeconomic | — | — | -0.4% |
+| SVI % age 65+ | — | — | -4.8% |
+| SVI % mobile homes | — | — | -0.1% |
+| SLOSH surge forecast (ft) | — | — | -2.7% |
+
+- In Tests 1 and 2 the model leans most on **county size** (households), not on Hazus's damage estimate: scrambling Hazus economic loss made predictions slightly *better*.
+- NOAA flood damage is one of the two most-used inputs in Test 2, alongside Hazus major damage, after county size.
+- In Test 3 the surge forecast, wind and most SVI inputs have negative weights: on unseen hurricanes they added noise.
+- With 17 hurricanes these weights are rough, and inputs that move together (like the Hazus columns) can share or swap weight. They show what the model relies on, not what causes unmet need.
+
+## Test your own data
+
+`analysis/test_new_data.py` runs the same fair test on any county dataset: each hurricane held out, the model with and without the new data, compared with the ratio baseline, with 95% ranges from resampling whole hurricanes. It reports how much the new data **adds** on top of Hazus + wind, and whether that is helped, hurt, or no evidence either way.
+
+```
+cd analysis
+python3 test_new_data.py my_rainfall.csv --name rainfall
+```
+
+The CSV needs a `county_fips` column, plus `storm` and `year` if the data is different for each hurricane (like rainfall); without them it is treated as fixed county data (like Census housing counts). Every other number column is tested; `--only col1,col2` picks columns, `--total` tests total need instead. Results go to `analysis/results_new_data/NAME/`.
+
+Check: given Test 2's and Test 3's data, the tester reproduces their results exactly:
+
+| Data tested | Model with it, better than the ratio (95% range) | Added on top of Hazus + wind (95% range) | Verdict |
+|---|---|---|---|
+| NOAA flood records (Test 2) | +25.5% (−4.3% to +46.7%) | +8.9% (−0.3% to +29.8%) | no evidence either way (just) |
+| SVI + SLOSH surge (Test 3) | +16.4% (−35.2% to +50.5%) | −0.2% (−15.1% to +11.5%) | no evidence either way |
+
+Before calling a result an early estimate, check that every column would really exist by landfall.
 
 ## Reproduce
 
@@ -44,6 +99,8 @@ python3 build_test3_inputs.py         # CDC SVI (download the 5 county CSVs by h
 python3 build_psurge_county.py        # NHC P-Surge (SLOSH) surge forecasts -> unmet_county/psurge_county.csv
 python3 run_unmet_models.py --early   # Test 3, writes results_unmet_early/
 python3 run_unmet_models.py --total   # check: total need (aid + unmet), writes results_total_need/
+python3 test_new_data.py unmet_county/noaa_flood_county.csv --name noaa_flood   # data tester, see above
+python3 feature_weights.py            # feature weights for Tests 1-3, writes results_feature_weights/
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110 --flood flood.csv   # new storm
 ```
 
@@ -67,6 +124,7 @@ Needs Python 3 with pandas, numpy, scipy, scikit-learn and requests (and geopand
 - SVI and P-Surge do not cover Puerto Rico or the Virgin Islands; those counties are missing (not zero) in Test 3.
 - FEMA's NFIP flood-insurance claims API was offline (both v2 and v3 returned "not found" on Dec 20, 2026), so flood-insurance data could not be checked.
 - NOAA damage figures are rough estimates, and NOAA finalizes them months after a storm, so Test 2 explains the gap rather than giving a true early warning.
+- Timing: some "early" inputs were not truly available at landfall. IBTrACS wind is the best-track record, finalized after the storm; some Hazus Loss Library runs may have been made or updated after landfall; for 2012 storms the nearest SVI edition is 2014. A real early-warning version must use only forecasts that exist before landfall. These would make an early model worse, not better, so they do not change the finding.
 
 ## SI tools
 

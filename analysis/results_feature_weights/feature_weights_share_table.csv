@@ -1,0 +1,19 @@
+input,Test 1 (Hazus + wind),Test 2 (+ NOAA flood records),Test 3 (+ SVI + SLOSH surge)
+hazus_EconLoss,0.0,0.0,3.7
+hazus_Affected,0.0,0.6,0.0
+hazus_Minor,0.0,0.0,16.6
+hazus_Major,9.3,16.7,23.6
+hazus_Destroyed,0.0,0.0,33.5
+hazus_DisplacedHouseholds,0.0,7.4,4.8
+hazus_ShelterNeeds,8.7,0.0,0.2
+hazus_Households,75.9,53.9,0.0
+near_land_max_wind_kt,6.0,0.0,0.0
+n_flood_events,,0.5,
+noaa_flood_damage,,19.2,
+n_surge_events,,0.0,
+noaa_surge_damage,,1.7,
+svi_overall,,,17.7
+svi_socioeconomic,,,0.0
+svi_pct_65plus,,,0.0
+svi_pct_mobile_homes,,,0.0
+slosh_surge_ft,,,0.0

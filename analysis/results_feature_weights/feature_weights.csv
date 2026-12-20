@@ -1,0 +1,37 @@
+test,input,weight_pct_MAE_increase,share_pct
+Test 1 (Hazus + wind),hazus_EconLoss,-7.7,0.0
+Test 1 (Hazus + wind),hazus_Affected,-0.0,0.0
+Test 1 (Hazus + wind),hazus_Minor,-3.1,0.0
+Test 1 (Hazus + wind),hazus_Major,2.9,9.3
+Test 1 (Hazus + wind),hazus_Destroyed,-2.5,0.0
+Test 1 (Hazus + wind),hazus_DisplacedHouseholds,-0.7,0.0
+Test 1 (Hazus + wind),hazus_ShelterNeeds,2.8,8.7
+Test 1 (Hazus + wind),hazus_Households,23.9,75.9
+Test 1 (Hazus + wind),near_land_max_wind_kt,1.9,6.0
+Test 2 (+ NOAA flood records),hazus_EconLoss,-2.6,0.0
+Test 2 (+ NOAA flood records),hazus_Affected,0.2,0.6
+Test 2 (+ NOAA flood records),hazus_Minor,-0.3,0.0
+Test 2 (+ NOAA flood records),hazus_Major,5.2,16.7
+Test 2 (+ NOAA flood records),hazus_Destroyed,-4.9,0.0
+Test 2 (+ NOAA flood records),hazus_DisplacedHouseholds,2.3,7.4
+Test 2 (+ NOAA flood records),hazus_ShelterNeeds,-0.2,0.0
+Test 2 (+ NOAA flood records),hazus_Households,16.7,53.9
+Test 2 (+ NOAA flood records),near_land_max_wind_kt,-0.5,0.0
+Test 2 (+ NOAA flood records),n_flood_events,0.2,0.5
+Test 2 (+ NOAA flood records),noaa_flood_damage,5.9,19.2
+Test 2 (+ NOAA flood records),n_surge_events,-0.1,0.0
+Test 2 (+ NOAA flood records),noaa_surge_damage,0.5,1.7
+Test 3 (+ SVI + SLOSH surge),hazus_EconLoss,0.3,3.7
+Test 3 (+ SVI + SLOSH surge),hazus_Affected,-0.9,0.0
+Test 3 (+ SVI + SLOSH surge),hazus_Minor,1.4,16.6
+Test 3 (+ SVI + SLOSH surge),hazus_Major,2.0,23.6
+Test 3 (+ SVI + SLOSH surge),hazus_Destroyed,2.8,33.5
+Test 3 (+ SVI + SLOSH surge),hazus_DisplacedHouseholds,0.4,4.8
+Test 3 (+ SVI + SLOSH surge),hazus_ShelterNeeds,0.0,0.2
+Test 3 (+ SVI + SLOSH surge),hazus_Households,-1.2,0.0
+Test 3 (+ SVI + SLOSH surge),near_land_max_wind_kt,-5.3,0.0
+Test 3 (+ SVI + SLOSH surge),svi_overall,1.5,17.7
+Test 3 (+ SVI + SLOSH surge),svi_socioeconomic,-0.4,0.0
+Test 3 (+ SVI + SLOSH surge),svi_pct_65plus,-4.8,0.0
+Test 3 (+ SVI + SLOSH surge),svi_pct_mobile_homes,-0.1,0.0
+Test 3 (+ SVI + SLOSH surge),slosh_surge_ft,-2.7,0.0

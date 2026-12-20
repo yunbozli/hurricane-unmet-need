@@ -1,0 +1,5 @@
+model,county_MAE,better_than_ratio,range_95,spearman,storm_total_error_median
+ratio baseline,11337457,,,0.631,0.783
+"boosted, base inputs (Hazus + wind)",9455551,+16.6%,-27.2% to +41.7%,0.492,0.792
+"boosted, base + noaa_flood",8448014,+25.5%,-4.3% to +46.7%,0.573,0.78
+added by noaa_flood,,+8.9%,-0.3% to +29.8%,,
