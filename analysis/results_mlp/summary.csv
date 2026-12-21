@@ -1,0 +1,4 @@
+test,county_MAE,skill_vs_ratio,skill_95_low,skill_95_high,spearman,storm_total_error_median
+Test 1 (Hazus + wind),9409788,0.17,-0.293,0.465,0.409,0.717
+Test 2 (+ NOAA flood records),12053130,-0.063,-0.969,0.381,0.44,0.651
+Test 3 (+ SVI + SLOSH surge),11643565,-0.027,-0.641,0.348,0.372,0.694
