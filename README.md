@@ -40,6 +40,7 @@ Every result comes from a test where the model never saw that hurricane: each hu
 
 - Hazus alone does no better than a simple ratio. Adding NOAA flood records cuts county error by about a quarter, though the 95% range still just includes no improvement.
 - Inputs known by landfall (Test 3) did not help: large forecast surges (Laura, Michael, over 20 ft) did not mean large unmet need, and Ian (24 ft forecast, $1.06B actual) was still predicted at $147M.
+- We also tried a small neural network (MLP, `analysis/run_mlp.py`, settings fixed before running). It matched the boosted trees with Hazus + wind (17% better than the ratio, 95% range −29% to 47%), got worse as inputs were added (Test 2: −6%; Test 3: −3%) because it overfit the 16 training storms, and predicted Harvey at $45M–$93M. Four kinds of model, from a simple ratio to a neural network, all underestimate Harvey 5 to 14 times, which points to the data, not the model.
 - Overall, with 17 hurricanes no model can be told apart from the simple ratio. "Did not help" means we found no evidence it helps, not proof that it never could.
 - Check: predicting total need (FEMA-inspected damage = aid + unmet need) instead gave nearly identical results (ranks counties 0.51 vs. 0.49; Harvey $2.18B actual, $205M predicted), so the difficulty is in the early damage data, not in how aid is paid out.
 - Record flood storms are badly under-predicted: Harvey 2017 had $1.28B of owner unmet need and was predicted at $161M. 95% of Harvey's unmet need was in counties where Hazus estimated under $1M of loss: Hazus's wind-based estimates miss flood damage.
@@ -108,6 +109,7 @@ python3 run_unmet_models.py --early   # Test 3, writes results_unmet_early/
 python3 run_unmet_models.py --total   # check: total need (aid + unmet), writes results_total_need/
 python3 test_new_data.py unmet_county/noaa_flood_county.csv --name noaa_flood   # data tester, see above
 python3 feature_weights.py            # feature weights for Tests 1-3, writes results_feature_weights/
+python3 run_mlp.py                    # neural network (MLP) for Tests 1-3, writes results_mlp/
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
 python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
 ```
