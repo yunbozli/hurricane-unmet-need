@@ -35,8 +35,11 @@ Every result comes from a test where the model never saw that hurricane: each hu
 |---|---|---|---|---|
 | Simple ratio, Hazus only (baseline) | $11.3M | — | 0.63 | 78% |
 | Boosted trees, Hazus only (Test 1) | $9.5M | 17% (−27% to 42%) | 0.49 | 79% |
+| Neural network (MLP), Hazus only (Test 1) | $9.4M | 17% (−29% to 47%) | 0.41 | 72% |
 | Boosted trees, Hazus + NOAA flooding (Test 2) | $8.4M | 26% (−4% to 47%) | 0.57 | 78% |
+| Neural network (MLP), Hazus + NOAA flooding (Test 2) | $12.1M | −6% (−97% to 38%) | 0.44 | 65% |
 | Boosted trees, Hazus + SVI + SLOSH surge (Test 3) | $9.5M | 16% (−35% to 51%) | 0.42 | 86% |
+| Neural network (MLP), Hazus + SVI + SLOSH surge (Test 3) | $11.6M | −3% (−64% to 35%) | 0.37 | 69% |
 
 - Hazus alone does no better than a simple ratio. Adding NOAA flood records cuts county error by about a quarter, though the 95% range still just includes no improvement.
 - Inputs known by landfall (Test 3) did not help: large forecast surges (Laura, Michael, over 20 ft) did not mean large unmet need, and Ian (24 ft forecast, $1.06B actual) was still predicted at $147M.
