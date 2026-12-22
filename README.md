@@ -98,6 +98,17 @@ Check: given Test 2's and Test 3's data, the tester reproduces their results exa
 
 Before calling a result an early estimate, check that every column would really exist by landfall.
 
+### Positive control: does the method work when the data does capture the damage?
+
+To check that the method itself is not the problem, we gave the data tester three FEMA counts for each county: homeowners who registered, homeowners inspected, and homeowners with more than $30,000 of inspected damage (`analysis/positive_control/fema_damage_counts.csv`, from the same FEMA Housing Assistance data). These counts build up over the weeks after a storm, so they are **not** early data, and they come from the same inspections as unmet need. This is a "best case" check, added after the main tests.
+
+| Boosted trees, each hurricane held out | Typical county error | Ranks counties (Spearman) | Storm totals off by (median) | Storm totals within 1.5× | Harvey ($1.28B actual) |
+|---|---|---|---|---|---|
+| Hazus + wind (Test 1) | $9.5M | 0.49 | 79% | 5 of 17 | $111M |
+| Hazus + wind + FEMA damage counts | $6.4M | **0.94** | **34%** | **11 of 17** | **$626M** |
+
+With inputs that actually see the damage, the same model ranks counties almost perfectly and gets most storm totals within 1.5×, and Harvey goes from 11.5× too low to 2× too low. The method works; what early estimates are missing is early data on where the damage is, especially flooding. (Typical county error improves 44% over the ratio, 95% range −4.6% to +76.4%; Sandy is overestimated 2.5×.) Results: `analysis/results_new_data/positive_control_fema_counts/`.
+
 ## Reproduce
 
 ```
@@ -113,6 +124,7 @@ python3 run_unmet_models.py --total   # check: total need (aid + unmet), writes 
 python3 test_new_data.py unmet_county/noaa_flood_county.csv --name noaa_flood   # data tester, see above
 python3 feature_weights.py            # feature weights for Tests 1-3, writes results_feature_weights/
 python3 run_mlp.py                    # neural network (MLP) for Tests 1-3, writes results_mlp/
+python3 test_new_data.py positive_control/fema_damage_counts.csv --name positive_control_fema_counts   # positive control (not early data)
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
 python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
 ```
