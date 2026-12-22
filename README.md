@@ -48,6 +48,8 @@ Every result comes from a test where the model never saw that hurricane: each hu
 - Check: predicting total need (FEMA-inspected damage = aid + unmet need) instead gave nearly identical results (ranks counties 0.51 vs. 0.49; Harvey $2.18B actual, $205M predicted), so the difficulty is in the early damage data, not in how aid is paid out.
 - Record flood storms are badly under-predicted: Harvey 2017 had $1.28B of owner unmet need and was predicted at $161M. 95% of Harvey's unmet need was in counties where Hazus estimated under $1M of loss: Hazus's wind-based estimates miss flood damage.
 
+Results for **each held-out hurricane** (every model, every test: storm totals and county ranking) are in `analysis/results_by_hurricane/` (see its README).
+
 ### What the model leans on (feature weights)
 
 How much weight the trained boosted-trees model gives each input, measured on hurricanes it never saw: the % rise in held-out county error when that one input is scrambled (replaced with values from random counties), summed over all 17 held-out hurricanes. Bigger = the model relies on it more; negative = scrambling it made predictions slightly better, so on unseen storms it added noise. Bold: 5% or more. (`analysis/feature_weights.py`)
@@ -98,6 +100,17 @@ Check: given Test 2's and Test 3's data, the tester reproduces their results exa
 
 Before calling a result an early estimate, check that every column would really exist by landfall.
 
+### Rainfall forecasts (added after the main tests)
+
+We tested NOAA's rainfall forecasts issued about one day before landfall (12:00 UTC the day before first U.S. landfall): each county's average and maximum forecast rain over the next 72 hours (60 hours for Florence and Michael), from WPC's QPF archive (2016-2017 storms) and NDFD rainfall grids (2018-2022 storms). Archives cover 11 of the 17 hurricanes; Debby, Isaac, Sandy, Maria, Fiona and Laura (no forecast file that day) are left blank, as in Test 3. Download script: `analysis/get_rain_forecasts.py`; county values: `analysis/rain_forecast/qpf72_county.csv`; results: `analysis/results_new_data/rain_forecast_qpf72/`.
+
+| Boosted trees, each hurricane held out | Typical county error | Better than ratio (95% range) | Ranks counties | Harvey ($1.28B actual) |
+|---|---|---|---|---|
+| Hazus + wind (Test 1) | $9.5M | +16.6% (−27.2% to +41.7%) | 0.49 | $111M |
+| Hazus + wind + forecast rain | $8.8M | +22.1% (−9.9% to +49.3%) | 0.57 | $146M |
+
+Forecast rain added +5.5% (95% range −6.9% to +23.6%): no evidence either way. It helped most on small storms the model had overestimated (Zeta 10.5x → 2.5x too high, Hermine 16x → 5x) and helped Harvey only a little (11.5x → 8.7x too low), while Ian got worse (3.3x → 5.3x too low). Harris County's forecast (13.2 inches average) was lower than coastal Aransas County's (20.6 inches), where unmet need was far smaller, so county rainfall totals alone do not show where flooding will hurt homes. Compare the positive control below: data that sees the actual damage moves Harvey to 2x; forecast rain moves it to 8.7x.
+
 ### Positive control: does the method work when the data does capture the damage?
 
 To check that the method itself is not the problem, we gave the data tester three FEMA counts for each county: homeowners who registered, homeowners inspected, and homeowners with more than $30,000 of inspected damage (`analysis/positive_control/fema_damage_counts.csv`, from the same FEMA Housing Assistance data). These counts build up over the weeks after a storm, so they are **not** early data, and they come from the same inspections as unmet need. This is a "best case" check, added after the main tests.
@@ -125,6 +138,8 @@ python3 test_new_data.py unmet_county/noaa_flood_county.csv --name noaa_flood   
 python3 feature_weights.py            # feature weights for Tests 1-3, writes results_feature_weights/
 python3 run_mlp.py                    # neural network (MLP) for Tests 1-3, writes results_mlp/
 python3 test_new_data.py positive_control/fema_damage_counts.csv --name positive_control_fema_counts   # positive control (not early data)
+python3 get_rain_forecasts.py           # downloads NOAA rainfall forecasts (run where NOAA sites are reachable)
+python3 test_new_data.py rain_forecast/qpf72_county.csv --name rain_forecast_qpf72   # forecast rainfall test
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
 python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
 ```
