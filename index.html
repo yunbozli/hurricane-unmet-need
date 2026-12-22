@@ -30,6 +30,7 @@ button{width:auto;cursor:pointer;margin-top:6px}
 .row label{width:auto}
 #metrics td:first-child{white-space:normal;min-width:200px}
 #metrics th{white-space:normal}
+#ranking td,#ranking th,#medmodels td,#medmodels th{white-space:normal}
 </style>
 </head>
 <body>
@@ -83,6 +84,23 @@ button{width:auto;cursor:pointer;margin-top:6px}
 <li>Inputs known by landfall (social vulnerability and the SLOSH storm-surge forecast) did not help: big forecast surges (Laura, Michael) did not mean big unmet need.</li>
 <li>No method predicts record flood storms (Harvey 2017, Ian 2022): nothing that big is left in training when they are held out, and Hazus's wind-based estimates miss flood damage.</li>
 <li><b>What this means:</b> wind, surge forecasts and social vulnerability are not enough. The missing piece is early information on flooding and rainfall. With 17 hurricanes the ranges are wide, so "did not help" means we found no evidence it helps, not proof it never could.</li>
+</ul>
+
+<h3>All six data sets, scored the same way (added after the main tests)</h3>
+<p class="note">Each data set is added to Hazus + wind and scored by how much it shrinks the typical county error, with each hurricane held out in turn and a 95% range from resampling whole hurricanes. Two versions of our boosted trees: the main one aims for the average county; the median-aiming one aims for the typical county.</p>
+<img src="figures/data_value_ranking.png" alt="Error reduction from each of six data sets with 95% ranges, for the main and median-aiming boosted trees. Only FEMA damage counts clearly help." style="width:100%;max-width:900px;border:1px solid #ccc">
+<div class="scroll"><table id="ranking"><thead><tr><th>Data set</th><th>When it exists</th><th>Main model (95% range)</th><th>Median-aiming model (95% range)</th><th>Verdict (median-aiming)</th></tr></thead><tbody><tr><td>FEMA damage counts (positive control)</td><td>weeks after landfall</td><td>+32.5% (&minus;7.9% to +67.7%)</td><td>+39.4% (+30.6% to +54.7%)</td><td><b>helps</b></td></tr><tr><td>Storm track: distance, hours nearby, speed</td><td>hours to days after (forecast version before)</td><td>+13.7% (&minus;1.2% to +30.5%)</td><td>+1.2% (&minus;2.0% to +5.1%)</td><td>no clear effect</td></tr><tr><td>NOAA flood records (Test 2)</td><td>months after</td><td>+10.7% (&minus;0.4% to +26.8%)</td><td>+0.8% (&minus;0.4% to +2.2%)</td><td>no clear effect</td></tr><tr><td>SVI + surge forecast (Test 3)</td><td>before landfall</td><td>&minus;0.3% (&minus;16.2% to +17.3%)</td><td>&minus;0.6% (&minus;4.1% to +2.4%)</td><td>no clear effect</td></tr><tr><td>FEMA flood-risk scores (NRI)</td><td>before landfall (fixed)</td><td>&minus;7.2% (&minus;42.1% to +14.0%)</td><td>&minus;0.6% (&minus;4.4% to +1.4%)</td><td>no clear effect</td></tr><tr><td>Rainfall forecast (72 h)</td><td>1 day before landfall</td><td>+6.6% (&minus;8.4% to +23.4%)</td><td>&minus;1.9% (&minus;5.4% to +1.7%)</td><td>no clear effect</td></tr></tbody></table></div>
+<ul class="note">
+<li>Only <b>FEMA damage counts</b> clearly help, which shows the test can find useful data when it exists. They arrive weeks after landfall.</li>
+<li>No data available before landfall showed a clear gain. The storm track uses the measured path, so a forecast path would likely do somewhat worse.</li>
+</ul>
+
+<h3>Median-aiming models (added after the main tests)</h3>
+<p class="note">Guessing the same amount (about $1M) for every county gives a typical county error of $8.22M, lower than any of our original models, because most counties have small needs and the original models aim for the average. So we built a median-aiming version of each model. "vs. the simple guess" is 1 &minus; (model error / simple-guess error), with a 95% range.</p>
+<div class="scroll"><table id="medmodels"><thead><tr><th>Model</th><th>Test 1 county error</th><th>Test 1 vs. the simple guess</th><th>Test 2 county error</th><th>Test 2 vs. the simple guess</th><th>Harvey, Test 1 ($1.28B actual)</th></tr></thead><tbody><tr><td>NeedCast-R (median)</td><td>$7.33M</td><td>+10.8% (+4.6% to +21.1%)</td><td>$7.33M</td><td>+10.8% (+4.6% to +21.1%)</td><td>$40M</td></tr><tr><td>NeedCast-P (median)</td><td>$7.29M</td><td>+11.3% (+2.1% to +24.9%)</td><td>$7.32M</td><td>+11.0% (+2.1% to +24.2%)</td><td>$73M</td></tr><tr><td>NeedCast-T (median)</td><td>$7.17M</td><td>+12.8% (+2.9% to +26.7%)</td><td>$7.11M</td><td>+13.5% (+3.2% to +27.9%)</td><td>$87M</td></tr><tr><td>NeedCast-N (median)</td><td>$8.08M</td><td>+1.7% (&minus;24.2% to +16.5%)</td><td>$9.10M</td><td>&minus;10.7% (&minus;61.1% to +12.1%)</td><td>$138M</td></tr></tbody></table></div>
+<ul class="note">
+<li>Three of the four median-aiming models beat the simple guess by about 11% to 14%; the median-aiming neural network did not.</li>
+<li>They still badly underestimate the biggest storms, so no estimate should ever be used to cut aid.</li>
 </ul>
 
 <h3>What the model leans on</h3>
