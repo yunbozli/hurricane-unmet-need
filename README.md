@@ -111,6 +111,47 @@ We tested NOAA's rainfall forecasts issued about one day before landfall (12:00 
 
 Forecast rain added +5.5% (95% range −6.9% to +23.6%): no evidence either way. It helped most on small storms the model had overestimated (Zeta 10.5x → 2.5x too high, Hermine 16x → 5x) and helped Harvey only a little (11.5x → 8.7x too low), while Ian got worse (3.3x → 5.3x too low). Harris County's forecast (13.2 inches average) was lower than coastal Aransas County's (20.6 inches), where unmet need was far smaller, so county rainfall totals alone do not show where flooding will hurt homes. Compare the positive control below: data that sees the actual damage moves Harvey to 2x; forecast rain moves it to 8.7x.
 
+### Ranking: which data sets add anything? (added after the main tests)
+
+`analysis/rank_data_sets.py` scores every data set the same way (results `analysis/results_ranking/`, figure `figures/data_value_ranking.png`): hold out each hurricane, train on the other 16 with and without the data set, and measure how much the typical county error shrinks compared with Hazus + wind alone. 95% ranges come from resampling whole hurricanes 2,000 times. Both the main model (Poisson trees, aims for the average) and the median-aiming trees are shown.
+
+| Data set | When it exists | Main model | Median-aiming model |
+|---|---|---|---|
+| FEMA damage counts (positive control) | weeks after | +32.5% (−7.9% to +67.7%) | **+39.4% (+30.6% to +54.7%)** |
+| Storm track: distance, hours nearby, speed | hours to days after (forecast version before) | +13.7% (−1.2% to +30.5%) | +1.2% (−2.0% to +5.1%) |
+| NOAA flood records (Test 2) | months after | +10.7% (−0.4% to +26.8%) | +0.8% (−0.4% to +2.2%) |
+| Rainfall forecast, 72 h (11 storms) | 1 day before | +6.6% (−8.4% to +23.4%) | −1.9% (−5.4% to +1.7%) |
+| SVI + surge forecast (Test 3) | before | −0.3% (−16.2% to +17.3%) | −0.6% (−4.1% to +2.4%) |
+| FEMA flood-risk scores (NRI) | before (fixed) | −7.2% (−42.1% to +14.0%) | −0.6% (−4.4% to +1.4%) |
+
+Only the FEMA damage counts clearly help, which shows the test can detect useful data when it exists. No data set available before landfall showed a clear gain. The storm-track features (`analysis/track_features/track_county.csv`, from IBTrACS best tracks: distance from each county to the track, hours the storm center spent within 150 km, forward speed and signed distance at closest approach) are the most promising early-ish data: they also cut the median storm-total error from 79% to 54% and raised Harvey from $111M to $207M ($1.28B actual). They use the measured track, so a forecast track would do somewhat worse.
+
+### FEMA flood-risk scores (added after the main tests)
+
+We tested FEMA's National Risk Index (county table, version 1.20, December 2025): inland-flood and coastal-flood expected annual building loss and risk scores (`analysis/flood_risk_nri/nri_flood_county.csv`; results `analysis/results_new_data/nri_flood_risk/`). These are fixed county values, the same for every storm. Caution: the index is built partly from past flood events and losses, including our hurricanes, so it has a head start (leakage) that real early data would not have.
+
+Even so, it added −6.0% (95% range −32.6% to +13.0%): no evidence either way, and Harvey got worse ($111M → $80M). Harris County has the highest possible inland-flood risk score (100), but a fixed risk score cannot say which counties a given storm will flood. Flood risk would need to be combined with storm-specific information (for example, forecast rain over high-risk areas).
+
+### Does any data beat a know-nothing guess? (added after the main tests)
+
+A constant guess of the training hurricanes' median county unmet need (about $1M) has a typical county error of $8.2M, lower than every original model ($8.4M at best). Half the counties have under $1M of unmet need, and the typical county error rewards predicting the median, while our models aim for the average (Poisson loss). Predictive power = 1 − (model error / median-guess error); `analysis/data_value.py` and `analysis/nested_selection.py` (model chosen using only the other 16 hurricanes) give it for each data set: negative for every early-data set with the original models, +22% for the FEMA damage counts.
+
+When the models instead aim for the median (`analysis/run_mlp_median.py`, `analysis/run_median_models.py`; results `analysis/results_median_models/`), three of four beat the median guess clearly:
+
+| Median-aiming model | Test 1 | Test 2 | Test 3 |
+|---|---|---|---|
+| NeedCast-R (ratio chosen for lowest absolute error) | +10.8% (4.6% to 21.1%) | same | same |
+| NeedCast-P (quantile regression) | +11.3% (2.1% to 24.9%) | +11.0% | +11.1% |
+| NeedCast-T (absolute-error trees) | +12.8% (2.9% to 26.7%) | +13.5% (3.2% to 27.9%) | +12.3% |
+| NeedCast-N (absolute-error network) | +1.7% (−24% to +17%) | −10.7% | −7.7% |
+| Highest of the four (each county takes the largest estimate) | −2.0% (−31.2% to +12.9%) | −13.4% | −13.1% |
+
+So the early data does carry information, but adding flood records or SVI and surge still barely changes it, and Harvey is still predicted at only $40M–$204M. Per-hurricane tables for these models: `analysis/results_median_models/by_hurricane.csv` and `storm_totals_off_by.csv`.
+
+### Low / middle / high estimates (added after the main tests)
+
+NeedCast-T trained for the 10th, 50th and 90th percentile (`analysis/run_quantile_ranges.py`; results `analysis/results_quantile_ranges/`). The actual value fell inside the 10th–90th range for only 59–65% of held-out counties (it should be about 80%), and for the biggest 10% of counties about 58% were above the high estimate. For Harvey the counties' high estimates add up to $297M against $1.28B actual, so even an upper bound from early data should never be used to cap aid.
+
 ### Positive control: does the method work when the data does capture the damage?
 
 To check that the method itself is not the problem, we gave the data tester three FEMA counts for each county: homeowners who registered, homeowners inspected, and homeowners with more than $30,000 of inspected damage (`analysis/positive_control/fema_damage_counts.csv`, from the same FEMA Housing Assistance data). These counts build up over the weeks after a storm, so they are **not** early data, and they come from the same inspections as unmet need. This is a "best case" check, added after the main tests.
@@ -140,6 +181,14 @@ python3 run_mlp.py                    # neural network (MLP) for Tests 1-3, writ
 python3 test_new_data.py positive_control/fema_damage_counts.csv --name positive_control_fema_counts   # positive control (not early data)
 python3 get_rain_forecasts.py           # downloads NOAA rainfall forecasts (run where NOAA sites are reachable)
 python3 test_new_data.py rain_forecast/qpf72_county.csv --name rain_forecast_qpf72   # forecast rainfall test
+python3 test_new_data.py flood_risk_nri/nri_flood_county.csv --name nri_flood_risk   # FEMA National Risk Index flood scores
+python3 test_new_data.py track_features/track_county.csv --name storm_track   # storm track distance, hours nearby, speed
+python3 rank_data_sets.py               # ranking table: every data set scored the same way
+python3 data_value.py                    # predictive power of each data set vs a median guess
+python3 nested_selection.py              # same, with the model chosen using only the other 16 hurricanes (about 30 min)
+python3 run_mlp_median.py                # median-aiming neural network
+python3 run_median_models.py             # all four median-aiming models + per-hurricane tables
+python3 run_quantile_ranges.py           # low / middle / high estimates and how often they hold
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
 python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
 ```

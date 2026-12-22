@@ -1,0 +1,6 @@
+data,models,median_guess_MAE,clean_MAE,power_clean,power_clean_95_low,power_clean_95_high,chosen_models_by_storm
+Hazus + wind (Test 1),RPTN,8219256,10030921,-0.22,-0.988,0.075,N:7 T:10
++ NOAA flood records (Test 2),RPTN,8219256,8448014,-0.028,-0.254,0.089,T:17
++ SVI + SLOSH surge (Test 3),RPTN,8219256,9480125,-0.153,-0.73,0.146,T:17
++ forecast rain (11 storms),RT,8219256,8831812,-0.075,-0.501,0.147,T:17
+"+ FEMA damage counts (best case, not early)",RT,8219256,6384851,0.223,-0.213,0.552,T:17

@@ -60,7 +60,7 @@ for s in np.unique(storms):
     te, tr = storms == s, storms != s
     ratio[te] = y[tr].sum() / max(econ[tr].sum(), 1) * econ[te]
 
-rows, totals = [], {}
+rows, totals, county_preds = [], {}, d[KEYS].copy()
 ids = {s: np.where(storms == s)[0] for s in np.unique(storms)}
 keys = list(ids)
 for name, feats in TESTS.items():
@@ -84,12 +84,15 @@ for name, feats in TESTS.items():
     rows.append({"test": name, "county_MAE": round(mae), "skill_vs_ratio": round(sk, 3),
                  "skill_95_low": round(lo, 3), "skill_95_high": round(hi, 3), "spearman": round(rho, 3),
                  "storm_total_error_median": round(serr, 3)})
+    county_preds["pred_mlp_test" + name.split()[1]] = np.round(pred)
     tt = pd.DataFrame({"storm": storms, "actual": y, "mlp": pred}).groupby("storm").sum()
     totals[name] = tt
     print(f"{name}: MAE ${mae/1e6:.2f}M, skill {sk:+.1%} (95% {lo:+.1%} to {hi:+.1%}), Spearman {rho:.2f}, "
           f"storm totals off {serr:.0%}; Harvey ${tt.loc['HARVEY 2017','mlp']/1e6:.0f}M, Ian ${tt.loc['IAN 2022','mlp']/1e6:.0f}M")
 
 pd.DataFrame(rows).to_csv(os.path.join(OUT, "summary.csv"), index=False)
+county_preds.insert(4, "owner_unmet_need", y)
+county_preds.to_csv(os.path.join(OUT, "predictions_held_out.csv"), index=False)
 out = pd.concat({k: v["mlp"] for k, v in totals.items()}, axis=1)
 out.insert(0, "actual", totals["Test 1 (Hazus + wind)"]["actual"])
 out.sort_values("actual", ascending=False).round().to_csv(os.path.join(OUT, "storm_totals_held_out.csv"))

@@ -1,0 +1,6 @@
+data,models,median_guess_MAE,best_model,best_MAE,power_best,power_best_95_low,power_best_95_high,ensemble_MAE,power_ensemble,power_ensemble_95_low,power_ensemble_95_high,chosen_MAE,power_chosen,power_chosen_95_low,power_chosen_95_high,chosen_models_by_storm
+Hazus + wind (Test 1),RPTN,8219256,NeedCast-N,9409788,-0.145,-0.422,0.104,9679636,-0.178,-0.694,0.042,10967658,-0.334,-1.125,-0.018,N:10 T:7
++ NOAA flood records (Test 2),RPTN,8219256,NeedCast-T,8448014,-0.028,-0.25,0.096,9884334,-0.203,-0.801,0.057,8448014,-0.028,-0.254,0.089,T:17
++ SVI + SLOSH surge (Test 3),RPTN,8219256,NeedCast-T,9480125,-0.153,-0.581,0.149,10123471,-0.232,-0.916,0.076,11828301,-0.439,-1.088,-0.046,R:1 T:16
++ forecast rain (11 storms),RT,8219256,NeedCast-T,8831812,-0.075,-0.473,0.147,9658775,-0.175,-0.6,0.073,8831812,-0.075,-0.501,0.147,T:17
+"+ FEMA damage counts (best case, not early)",RT,8219256,NeedCast-T,6384851,0.223,-0.172,0.552,7733912,0.059,-0.183,0.245,6384851,0.223,-0.213,0.552,T:17

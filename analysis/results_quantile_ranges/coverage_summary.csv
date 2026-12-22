@@ -1,0 +1,4 @@
+test,counties,inside_10_90,below_low,above_high,inside_biggest_10pct,above_high_biggest_10pct,median_range_width,county_MAE_mid
+Test 1,666,0.653,0.191,0.156,0.418,0.582,6343597,7165774
+Test 2,666,0.641,0.206,0.153,0.433,0.567,5442335,7107569
+Test 3,666,0.589,0.237,0.174,0.403,0.597,7391151,7210762
