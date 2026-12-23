@@ -124,14 +124,14 @@ W = {(r.storm, int(r.year)): (pd.Timestamp(r.first_iso_time).normalize(), pd.Tim
 run_nfip()
 
 # ------------------------------------------------------------------ CDC/ATSDR SVI
+# CDC retired svi.cdc.gov; the ATSDR download page now serves files from svi2.cdc.gov (checked Dec 2026).
+NEW = "https://svi2.cdc.gov/webapi/Documents/download?year={y}&type=csv&category=states_counties&name=SVI_{y}_US_COUNTY"
 SVI_URLS = {
-    2014: ["https://svi.cdc.gov/Documents/Data/2014_SVI_Data/CSV/SVI2014_US_CNTY.csv"],
-    2016: ["https://svi.cdc.gov/Documents/Data/2016_SVI_Data/CSV/SVI2016_US_CNTY.csv",
-           "https://svi.cdc.gov/Documents/Data/2016_SVI_Data/CSV/SVI2016_US_COUNTY.csv"],
-    2018: ["https://svi.cdc.gov/Documents/Data/2018_SVI_Data/CSV/SVI2018_US_COUNTY.csv"],
-    2020: ["https://svi.cdc.gov/Documents/Data/2020/csv/states_counties/SVI_2020_US_county.csv",
-           "https://svi.cdc.gov/Documents/Data/2020_SVI_Data/CSV/SVI2020_US_COUNTY.csv"],
-    2022: ["https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/SVI_2022_US_county.csv"],
+    2014: [NEW.format(y=2014), "https://svi.cdc.gov/Documents/Data/2014_SVI_Data/CSV/SVI2014_US_CNTY.csv"],
+    2016: [NEW.format(y=2016), "https://svi.cdc.gov/Documents/Data/2016_SVI_Data/CSV/SVI2016_US_CNTY.csv"],
+    2018: [NEW.format(y=2018), "https://svi.cdc.gov/Documents/Data/2018_SVI_Data/CSV/SVI2018_US_COUNTY.csv"],
+    2020: [NEW.format(y=2020), "https://svi.cdc.gov/Documents/Data/2020_SVI_Data/CSV/SVI2020_US_COUNTY.csv"],
+    2022: [NEW.format(y=2022), "https://svi.cdc.gov/Documents/Data/2022/csv/states_counties/SVI_2022_US_county.csv"],
 }
 COLS = {"RPL_THEMES": "svi_overall", "RPL_THEME1": "svi_socioeconomic", "EP_AGE65": "svi_pct_65plus", "EP_MOBILE": "svi_pct_mobile_homes"}
 def edition(y):
@@ -148,8 +148,8 @@ for ed in sorted({edition(int(y)) for y in keys.year.unique()}):
             except Exception as e:
                 print(f"   {u}: {e}")
     if not os.path.exists(path):
-        raise SystemExit(f"Could not download the SVI {ed} county file. Download the {ed} 'United States, county' CSV from "
-                         f"https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html , save it as {path}, and run again.")
+        raise SystemExit(f"Could not download the SVI {ed} county file. On https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html "
+                         f"choose Year {ed}, Geography 'United States', Geography Type 'Counties', CSV, press Go, save the file as {path}, and run again.")
     d = pd.read_csv(path, dtype={"FIPS": str}, low_memory=False)
     miss = [c for c in COLS if c not in d.columns]
     if miss:

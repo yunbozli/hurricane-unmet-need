@@ -265,7 +265,7 @@ python3 build_unmet_county.py         # downloads FEMA + Hazus, writes unmet_cou
 python3 build_noaa_flood_county.py    # downloads NOAA Storm Events, writes unmet_county/noaa_flood_county.csv
 python3 run_unmet_models.py           # Test 1, writes results_unmet/
 python3 run_unmet_models.py --flood   # Test 2, writes results_unmet_flood/
-python3 build_test3_inputs.py         # CDC SVI (download the 5 county CSVs by hand if CDC's links fail; see the script)
+python3 build_test3_inputs.py         # CDC SVI (downloads the 5 county CSVs; if that fails, the script says how to get them by hand)
 python3 build_psurge_county.py        # NHC P-Surge (SLOSH) surge forecasts -> unmet_county/psurge_county.csv
 python3 run_unmet_models.py --early   # Test 3, writes results_unmet_early/
 python3 run_unmet_models.py --total   # check: total need (aid + unmet), writes results_total_need/
@@ -306,7 +306,7 @@ Requires Python 3 with pandas, numpy, scipy, scikit-learn and requests (and geop
 - FEMA Hazus Loss Library (historical hurricane analyses)
 - NOAA Storm Events Database, and the NWS zone-to-county correlation file
 - NOAA IBTrACS (storm dates and winds)
-- CDC/ATSDR Social Vulnerability Index, county files 2014 to 2022
+- CDC/ATSDR Social Vulnerability Index, county files 2014 to 2022 ([download page](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html): pick the year, "United States", "Counties", CSV, then Go; for example, the [2018 county CSV](https://svi2.cdc.gov/webapi/Documents/download?year=2018&type=csv&category=states_counties&name=SVI_2018_US_COUNTY))
 - NHC Probabilistic Storm Surge (P-Surge, SLOSH) GIS archive, and 2020 Census county boundaries
 
 ## Limitations
