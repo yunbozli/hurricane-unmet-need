@@ -1,4 +1,5 @@
 """
+NeedCast-R (Hazus loss x a ratio) is left out of the tables: it uses only Hazus loss, so it cannot judge other data.
 Two complete tables (original models and median-aiming models) for all seven data-set configurations,
 assembled from saved results; nothing is retrained here. Each configuration adds one data set to Hazus + wind
 (they are not cumulative), and every configuration uses the same 666 counties.
@@ -7,8 +8,8 @@ Sources:
   original, Tests 1-3: results_unmet*/ and results_mlp/ held-out predictions (PV recomputed here, best of P, T, N)
   original, rainfall:  results_data_value/rain_original_models.csv
   original, FEMA counts / storm track / NRI: results_data_value/original_models_more_data.csv
-  original, clean (nested) PV: results_data_value/data_value_nested.csv (Tests 1-3 choose among R, P, T, N;
-           rainfall and FEMA counts among R and T only)
+  original, clean (nested) PV: results_data_value/data_value_nested.csv (Tests 1-3 chose among R, P, T, N and rainfall and
+           FEMA counts among R and T, but R was never chosen, so these equal the P, T, N (or T only) results)
   median-aiming, all 7: results_data_value/data_value_median_models.csv
   median-aiming, clean (nested) PV: results_median_models/nested_predictive_value.csv (Tests 1-3) and
            results_data_value/nested_more_predictive_value.csv (the other four)
@@ -66,7 +67,7 @@ nmap = {COLS[0]: 0, COLS[1]: 1, COLS[2]: 2, COLS[3]: 3, COLS[6]: 4}
 for col, i in nmap.items():
     r = nest.iloc[i]
     orig[col]["clean"] = f"{pct(r.power_clean)} ({pct(r.power_clean_95_low)} to {pct(r.power_clean_95_high)})" + \
-        ("" if r.models == "RPTN" else ", R or T only")
+        ("" if r.models == "RPTN" else ", T only")
 
 # ---- median-aiming models
 md = pd.read_csv(os.path.join(DV, "data_value_median_models.csv"))
@@ -103,9 +104,9 @@ def table(D, models, labels):
     return pd.DataFrame(rows, columns=["Row"] + COLS)
 
 
-to = table(orig, "RPTN", ["NeedCast-R (ratio), county error", "NeedCast-P (Poisson regression)",
+to = table(orig, "PTN", ["NeedCast-P (Poisson regression), county error",
                           "NeedCast-T (Poisson boosted trees)", "NeedCast-N (neural network, log target)"])
-tm = table(med, "RQTN", ["NeedCast-R (median ratio), county error", "NeedCast-Q (quantile regression)",
+tm = table(med, "QTN", ["NeedCast-Q (quantile regression), county error",
                          "NeedCast-T (absolute-error trees)", "NeedCast-N (absolute-error network)"])
 to.to_csv(os.path.join(DV, "full_table_original.csv"), index=False)
 tm.to_csv(os.path.join(DV, "full_table_median.csv"), index=False)

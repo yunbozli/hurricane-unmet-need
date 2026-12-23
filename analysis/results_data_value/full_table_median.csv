@@ -1,6 +1,5 @@
 Row,Hazus + wind only,+ NOAA flood records,+ SVI + surge forecast,+ Rainfall forecast,+ FEMA flood-risk scores,+ Storm track,+ FEMA damage counts
-"NeedCast-R (median ratio), county error",$7.33M,$7.33M,$7.33M,$7.33M,$7.33M,$7.33M,$7.33M
-NeedCast-Q (quantile regression),$7.29M,$7.32M,$7.31M,$7.28M,$7.30M,$7.31M,$6.49M
+"NeedCast-Q (quantile regression), county error",$7.29M,$7.32M,$7.31M,$7.28M,$7.30M,$7.31M,$6.49M
 NeedCast-T (absolute-error trees),$7.17M,$7.11M,$7.21M,$7.30M,$7.21M,$7.08M,$4.34M
 NeedCast-N (absolute-error network),$8.08M,$9.10M,$8.85M,$8.24M,$8.55M,$7.88M,$3.51M
 "Simple guess (training median), county error",$8.22M,$8.22M,$8.22M,$8.22M,$8.22M,$8.22M,$8.22M

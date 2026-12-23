@@ -14,8 +14,9 @@ A = typical county error of NeedCast on the same held-out hurricanes, two ways:
 1.0 would be perfect; 0 means no better than the median guess; below 0 means worse.
 95% ranges come from resampling whole hurricanes 2,000 times.
 
-Models used: Tests 1-3 use all four (R, P, T, N). The rainfall-forecast test and the positive control
-were run with the data tester, so they use NeedCast-R and NeedCast-T only.
+Models used: Tests 1-3 use P, T and N. The rainfall-forecast test and the positive control were run with the
+data tester, so they use NeedCast-T only. NeedCast-R (Hazus loss x a ratio) is left out of the predictive value:
+it uses only Hazus loss, so it cannot judge any other data, and it never had the lowest error.
 
 Run after run_unmet_models.py (all three tests), run_mlp.py and test_new_data.py. Writes results_data_value/.
 """
@@ -61,7 +62,7 @@ def median_guess(d):
 
 rows = []
 for name, d in SETS.items():
-    models = [c for c in ["R", "P", "T", "N"] if c in d]
+    models = [c for c in ["P", "T", "N"] if c in d]   # NeedCast-R left out (Dec 23): it uses only Hazus loss, so it cannot judge other data
     d = d.copy()
     d["median_guess"] = median_guess(d)
     d["ensemble"] = d[models].mean(axis=1)

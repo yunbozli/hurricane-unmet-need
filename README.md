@@ -136,11 +136,10 @@ Even so, it added −6.0% (95% range −32.6% to +13.0%): again, no evidence eit
 
 A constant guess equal to the training hurricanes' median county unmet need (about $1M) has a typical county error of $8.2M, less than the best of our original models ($8.4M). Half of the counties have less than $1M of unmet need, so the typical county error rewards guessing the median, while our original models aim for the average (Poisson loss). Predictive value = 1 − (model error / median-guess error); `analysis/data_value.py` and `analysis/nested_selection.py` (model chosen using only the other 16 hurricanes) give it for each dataset. With the original models it is negative or about zero for every early dataset, and positive for the FEMA damage counts (+22% with boosted trees; +78.8% with NeedCast-P, see the full tables below).
 
-When the models instead aim for the median (`analysis/run_mlp_median.py`, `analysis/run_median_models.py`; results `analysis/results_median_models/`), three of the four clearly outperform the median guess:
+When the models instead aim for the median (`analysis/run_mlp_median.py`, `analysis/run_median_models.py`; results `analysis/results_median_models/`), two of the three clearly outperform the median guess. (NeedCast-R is left out here: it only scales Hazus economic loss, so it cannot judge any other dataset. It stays as the "simple ratio" comparison in Tests 1 to 3.)
 
 | Median-targeting model | Test 1 | Test 2 | Test 3 |
 |---|---|---|---|
-| NeedCast-R (ratio chosen for lowest absolute error) | +10.8% (4.6% to 21.1%) | same | same |
 | NeedCast-Q (quantile regression) | +11.3% (2.1% to 24.9%) | +11.0% | +11.1% |
 | NeedCast-T (absolute-error trees) | +12.8% (2.9% to 26.7%) | +13.5% (3.2% to 27.9%) | +12.3% |
 | NeedCast-N (absolute-error network) | +1.7% (−24% to +17%) | −10.7% | −7.7% |
@@ -197,13 +196,12 @@ Clean check (`analysis/nested_selection_median.py`, results in `analysis/results
 
 ### Full tables: every model on every dataset (added after the main tests)
 
-`analysis/original_models_more_data.py` ran the original NeedCast-P, -T and -N on the three datasets that had not had all three (FEMA damage counts, storm track, flood-risk scores); `analysis/full_model_tables.py` collects every county error and predictive value into `analysis/results_data_value/full_table_original.csv` and `full_table_median.csv`. Each dataset is added to Hazus + wind on its own (they are not cumulative), and every column uses the same 666 counties. NeedCast-R uses only Hazus economic loss, so its error is the same in every column.
+`analysis/original_models_more_data.py` ran the original NeedCast-P, -T and -N on the three datasets that had not had all three (FEMA damage counts, storm track, flood-risk scores); `analysis/full_model_tables.py` collects every county error and predictive value into `analysis/results_data_value/full_table_original.csv` and `full_table_median.csv`. Each dataset is added to Hazus + wind on its own (they are not cumulative), and every column uses the same 666 counties. NeedCast-R is left out of these tables: it uses only Hazus economic loss, so it cannot judge any other dataset (its error would be the same in every column).
 
 Original models (aim for the average):
 
 | County error | Hazus + wind | + NOAA flood | + SVI + surge | + Rainfall | + Flood-risk scores | + Storm track | + FEMA damage counts |
 |---|---|---|---|---|---|---|---|
-| NeedCast-R (ratio) | $11.34M | $11.34M | $11.34M | $11.34M | $11.34M | $11.34M | $11.34M |
 | NeedCast-P (Poisson regression) | $11.55M | $12.02M | $11.84M | $12.09M | $11.63M | $10.41M | $1.75M |
 | NeedCast-T (boosted trees) | $9.46M | $8.45M | $9.48M | $8.83M | $10.13M | $8.16M | $6.38M |
 | NeedCast-N (neural network) | $9.41M | $12.05M | $11.64M | $9.61M | $10.62M | $13.80M | $5.41M |
@@ -214,7 +212,6 @@ Median-targeting models:
 
 | County error | Hazus + wind | + NOAA flood | + SVI + surge | + Rainfall | + Flood-risk scores | + Storm track | + FEMA damage counts |
 |---|---|---|---|---|---|---|---|
-| NeedCast-R (median ratio) | $7.33M | $7.33M | $7.33M | $7.33M | $7.33M | $7.33M | $7.33M |
 | NeedCast-Q (quantile regression) | $7.29M | $7.32M | $7.31M | $7.28M | $7.30M | $7.31M | $6.49M |
 | NeedCast-T (absolute-error trees) | $7.17M | $7.11M | $7.21M | $7.30M | $7.21M | $7.08M | $4.34M |
 | NeedCast-N (absolute-error network) | $8.08M | $9.10M | $8.85M | $8.24M | $8.55M | $7.88M | $3.51M |
@@ -240,7 +237,7 @@ Without Hazus, no combination of wind, SVI, rainfall and surge forecasts does cl
 
 ### County error for each hurricane (added after the main tests)
 
-`analysis/mae_by_hurricane_median.py` (no retraining; reads the saved held-out predictions) writes `analysis/results_data_value/mae_by_hurricane_median.csv`: for each of the 17 held-out hurricanes and each input set (Hazus + wind, the six added datasets, and the five no-Hazus trials), the county error in dollars of NeedCast-Q, -T and -N, NeedCast-R and the simple guess, plus the best model and that hurricane's predictive value (a fraction: 0.10 = 10% lower error than the simple guess). `mae_by_hurricane_median_wide.csv` shows the predictive values side by side, one row per hurricane. With Hazus + wind, the big flood storms barely beat the simple guess (Harvey +1.7%, Sandy +2.3%), several storms do much better (Maria +40%, Laura +39%, Ida +38%), and two small storms are far worse than the guess (Delta, Zeta).
+`analysis/mae_by_hurricane_median.py` (no retraining; reads the saved held-out predictions) writes `analysis/results_data_value/mae_by_hurricane_median.csv`: for each of the 17 held-out hurricanes and each input set (Hazus + wind, the six added datasets, and the five no-Hazus trials), the county error in dollars of NeedCast-Q, -T and -N and the simple guess, plus the best model and that hurricane's predictive value (a fraction: 0.10 = 10% lower error than the simple guess). `mae_by_hurricane_median_wide.csv` shows the predictive values side by side, one row per hurricane. With Hazus + wind, the big flood storms barely beat the simple guess (Harvey +1.7%, Sandy +2.3%), several storms do much better (Maria +40%, Laura +39%, Ida +38%), and two small storms are far worse than the guess (Delta, Zeta).
 
 ### Low, middle and high estimates (added after the main tests)
 
@@ -291,7 +288,7 @@ python3 verify_county_table.py          # compares county_table.csv with an inde
 python3 data_value.py                    # predictive value of each dataset vs a median guess (original models)
 python3 nested_selection.py              # same, with the model chosen using only the other 16 hurricanes (about 30 min)
 python3 run_mlp_median.py                # median-targeting neural network
-python3 run_median_models.py             # all four median-targeting models + per-hurricane tables
+python3 run_median_models.py             # median-targeting models + per-hurricane tables
 python3 run_quantile_ranges.py           # low / middle / high estimates and how often they hold
 python3 predict_unmet_need.py --hazus NewStorm_Results.csv --wind 110   # new storm, early estimate (add --flood flood.csv once NOAA records exist)
 python3 export_demo_model.py          # rebuilds the demo form's model (Hazus + wind), checks it against scikit-learn
@@ -317,6 +314,7 @@ Requires Python 3 with pandas, numpy, scipy, scikit-learn and requests (and geop
 - SVI and P-Surge do not cover Puerto Rico or the U.S. Virgin Islands; those counties are treated as missing (not zero) in Test 3.
 - FEMA's NFIP flood-insurance claims API was unavailable (both versions 2 and 3 returned "not found" on Dec 20, 2026), so flood-insurance data could not be checked.
 - NOAA's damage figures are approximate, and NOAA finalizes them only months after a storm. Test 2 reflects this delay and does not give genuine early-warning information.
+- NOAA's damage figures may also overlap with the answer: the National Weather Service gathers them from emergency managers, insurers and local officials, and some of those may draw on FEMA's own damage reports. Any such overlap could only make NOAA flood data look more helpful than it is. Even so, it gave no clear improvement (+0.8%, 95% range −0.4% to +2.2%, with the median-targeting model), so the overlap does not change our conclusions; Test 2 should be read as an upper bound on what flood records could add, not as early data.
 - Some "early" data were not truly available at landfall. IBTrACS wind is the best-track record, finalized after a storm; some Hazus Loss Library analyses may have been made or updated after landfall; and for 2012 storms the nearest SVI edition is 2014. A genuine early-warning model would use only forecasts available before landfall, which would make it perform worse, not better, so this does not change our conclusions.
 
 ## SI tools
