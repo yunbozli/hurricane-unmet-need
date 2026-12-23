@@ -23,7 +23,7 @@ NeedCast investigates which data (available soon after a hurricane) can be used 
   - **NeedCast-Q:** scikit-learn `QuantileRegressor` (quantile 0.5) with regularization strength (alpha) 0.01; missing values filled with the training median, then scaled.
   - **NeedCast-T:** `HistGradientBoostingRegressor(loss="absolute_error", max_iter=200, max_depth=3, learning_rate=0.05, min_samples_leaf=20, random_state=0)`.
   - **NeedCast-N:** a neural network with two hidden layers (32 and 16 neurons) trained on mean absolute error; five networks are averaged.
-- **Simple guess:** the median unmet need of the 16 training hurricanes, given to all counties (around $1M), with a typical county error of $8.22M.
+- **Simple guess (our baseline):** a constant predictor that gives every county the median unmet need of the 16 training hurricanes (around $1M), with a typical county error of $8.22M.
 - **Predictive Value:** PV = maximum of (1 − model MAE / simple-guess MAE) across NeedCast-Q, -T and -N.
 - **95% ranges:** based on 2,000 resamples of whole hurricanes (seed 0), taking the best model in each resample.
 - **NeedCast-R** (Hazus economic loss multiplied by a ratio, the weighted median of unmet need / Hazus loss) is not used for PV, as it relies solely on Hazus loss and cannot assess other data. It is kept only as a simple ratio comparison (typical county error $7.33M for every set that includes Hazus).
