@@ -306,7 +306,7 @@ Requires Python 3 with pandas, numpy, scipy, scikit-learn and requests (and geop
 - FEMA Hazus Loss Library (historical hurricane analyses)
 - NOAA Storm Events Database, and the NWS zone-to-county correlation file
 - NOAA IBTrACS (storm dates and winds)
-- CDC/ATSDR Social Vulnerability Index, county files 2014 to 2022 ([download page](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html): pick the year, "United States", "Counties", CSV, then Go; for example, the [2018 county CSV](https://svi2.cdc.gov/webapi/Documents/download?year=2018&type=csv&category=states_counties&name=SVI_2018_US_COUNTY))
+- CDC/ATSDR Social Vulnerability Index, United States county CSV files: [2014](https://svi2.cdc.gov/webapi/Documents/download?year=2014&type=csv&category=states_counties&name=SVI_2014_US_COUNTY), [2016](https://svi2.cdc.gov/webapi/Documents/download?year=2016&type=csv&category=states_counties&name=SVI_2016_US_COUNTY), [2018](https://svi2.cdc.gov/webapi/Documents/download?year=2018&type=csv&category=states_counties&name=SVI_2018_US_COUNTY), [2020](https://svi2.cdc.gov/webapi/Documents/download?year=2020&type=csv&category=states_counties&name=SVI_2020_US_COUNTY), [2022](https://svi2.cdc.gov/webapi/Documents/download?year=2022&type=csv&category=states_counties&name=SVI_2022_US_COUNTY) (or on the [download page](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html), pick the year, "United States", "Counties", CSV, then Go)
 - NHC Probabilistic Storm Surge (P-Surge, SLOSH) GIS archive, and 2020 Census county boundaries
 
 ## Limitations
