@@ -1,6 +1,6 @@
 # NeedCast
 
-**Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance**
+**Assessing Relative Data Importance for Predicting Unmet Hurricane Housing Need**
 
 See: https://yunbozli.github.io/hurricane-unmet-need/ (or open `index.html`)
 

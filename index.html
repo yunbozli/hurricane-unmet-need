@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeedCast: Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</title>
+<title>NeedCast: Assessing Relative Data Importance for Predicting Unmet Hurricane Housing Need</title>
 <style>
 :root{color-scheme:light dark}
 body{margin:0 auto;max-width:1000px;padding:16px;font:16px/1.5 Arial,Helvetica,sans-serif;background:light-dark(#fff,#1b1b1b);color:light-dark(#111,#eee)}
@@ -33,7 +33,7 @@ pre{background:light-dark(#f4f4f4,#262626);padding:8px;overflow-x:auto;font-size
 </head>
 <body>
 <h1>NeedCast</h1>
-<p class="sub">Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</p>
+<p class="sub">Assessing Relative Data Importance for Predicting Unmet Hurricane Housing Need</p>
 <p>Following a hurricane, FEMA inspects houses and pays to repair some of them. <b>Owner unmet need</b> is the part of this inspected damage that was not paid for by FEMA (FEMA totalDamage minus repairReplaceAmount), summed for each county. HUD then uses this information to determine how much recovery funding to provide to each state. However, the real information takes many months to become available. NeedCast identifies which data (available soon after a hurricane) can be used to estimate unmet need early.</p>
 <p>We created eight sets of datasets and scored them using three models aimed at estimating the median (NeedCast-Q, NeedCast-T and NeedCast-N). Every number on this page comes from a test where the model never saw that hurricane: it was trained on the other 16. For each set we report its <b>Predictive Value (PV)</b>: how much better the best model is than a simple guess (the median unmet need of the 16 training hurricanes, given to all counties).</p>
 <p class="warn"><b>Main finding:</b> only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms (for example, Harvey 2017, $1.28B, and Ian 2022). A low estimate must never be used to reduce aid.</p>
