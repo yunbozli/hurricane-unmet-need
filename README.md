@@ -14,7 +14,7 @@ NeedCast investigates which data (available soon after a hurricane) can be used 
 
 **Data:** 666 county-hurricane records (413 different counties) across 17 hurricanes (2012 to 2022) with both FEMA Housing Assistance information and a Hazus Loss Library analysis. Only owners are included, because FEMA's public data record damage costs only for owners.
 
-**What we found:** only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms. For Harvey 2017 ($1.28B actual), for example, the Hazus + wind models estimated between $73M and $138M, around 9 to 18 times too low. Early data does not indicate which houses flooded.
+**What we found:** only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms. For Harvey 2017 ($1.28B actual), for example, the Hazus + wind models estimated between $73M and $138M, around 9 to 18 times too low. Adding rainfall, storm surge, or flood-risk data still left Harvey estimates about 6 to 18 times too low.
 
 ## How we did it
 
