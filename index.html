@@ -37,7 +37,7 @@ pre{background:light-dark(#f4f4f4,#262626);padding:8px;overflow-x:auto;font-size
 <p>Following a hurricane, FEMA inspects houses and pays to repair some of them. <b>Owner unmet need</b> is the part of this inspected damage that was not paid for by FEMA (FEMA totalDamage minus repairReplaceAmount), summed for each county. HUD then uses this information to determine how much recovery funding to provide to each state. However, the real information takes many months to become available. NeedCast identifies which data (available soon after a hurricane) can be used to estimate unmet need early.</p>
 <p>We created eight sets of datasets and scored them using three models aimed at estimating the median (NeedCast-Q, NeedCast-T and NeedCast-N). Every number on this page comes from a test where the model never saw that hurricane: it was trained on the other 16. For each set we report its <b>Predictive Value (PV)</b>: how much better the best model is than a simple guess (the median unmet need of the 16 training hurricanes, given to all counties).</p>
 <p class="warn"><b>Main finding:</b> only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms (for example, Harvey 2017, $1.28B, and Ian 2022). A low estimate must never be used to reduce aid.</p>
-<p class="note">Team MBHS-TRAIL, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. 666 counties from 17 hurricanes (2012 to 2022). Only owners are included, because FEMA's public data record damage costs only for owners. Code and data: <a href="https://github.com/yunbozli/hurricane-unmet-need">github.com/yunbozli/hurricane-unmet-need</a>.</p>
+<p class="note">Team MBHS-TRAIL, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. 666 county-hurricane records (413 different counties) from 17 hurricanes (2012 to 2022). Only owners are included, because FEMA's public data record damage costs only for owners. Code and data: <a href="https://github.com/yunbozli/hurricane-unmet-need">github.com/yunbozli/hurricane-unmet-need</a>.</p>
 
 <div class="controls">
   <div><label for="setSel">Set of datasets (parts 1 to 3)</label><select id="setSel"></select></div>
@@ -57,7 +57,7 @@ pre{background:light-dark(#f4f4f4,#262626);padding:8px;overflow-x:auto;font-size
 <p class="note">All 31 inputs used in any set are shown. Blue columns are those used by the selected set. Blank means the data were not available (for example, rainfall forecasts are available for 11 of the 17 hurricanes, and the surge forecast does not cover Puerto Rico).</p>
 <div class="scroll"><table id="counties"></table></div>
 
-<h2>3. Estimated vs. actual (all 666 counties)</h2>
+<h2>3. Estimated vs. actual (all 666 county-hurricane records)</h2>
 <p class="note">Each dot represents one held-out county. Both axes are logarithmic, and the line marks a perfect estimate. Counties with $0 are plotted at the bottom or left edge.</p>
 <svg id="scatter" viewBox="0 0 900 460" role="img" aria-label="Scatter plot of estimated versus actual county unmet need"></svg>
 <p id="scatterNote" class="note"></p>

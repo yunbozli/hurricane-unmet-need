@@ -12,7 +12,7 @@ Following a hurricane, FEMA inspects houses and pays to repair some of them. **O
 
 NeedCast investigates which data (available soon after a hurricane) can be used to estimate unmet need early. Eight sets of datasets are scored using three models aimed at estimating the median, and the best model's performance is compared to a simple guess, giving the **Predictive Value (PV)** of each set (how much better the best model is than the guess). Anyone can perform this test on new data using our data tester (`analysis/test_new_data.py`).
 
-**Data:** 666 counties across 17 hurricanes (2012 to 2022) with both FEMA Housing Assistance information and a Hazus Loss Library analysis. Only owners are included, because FEMA's public data record damage costs only for owners.
+**Data:** 666 county-hurricane records (413 different counties) across 17 hurricanes (2012 to 2022) with both FEMA Housing Assistance information and a Hazus Loss Library analysis. Only owners are included, because FEMA's public data record damage costs only for owners.
 
 **What we found:** only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms. For Harvey 2017 ($1.28B actual), for example, the Hazus + wind models estimated between $73M and $138M, around 9 to 18 times too low. Early data does not indicate which houses flooded.
 
@@ -69,7 +69,7 @@ A CSV file with a `county_fips` column is required, plus `storm` and `year` colu
 
 ## Independent check of the county data
 
-FEMA's original owner records (OpenFEMA `HousingAssistanceOwners` v2) were downloaded again in a web browser and summed by county using separately written code (`analysis/verify_county_table.py`; results in `analysis/results_verify/`). County names were converted to FIPS codes using the Census Bureau's 2020 county code list. The recount (`analysis/check_copy/fema_owner_recount.csv`) was then compared with the model data for every county. All 666 counties match exactly on house damage, FEMA repair aid and unmet need (to the cent). For 665 of 666 counties, the numbers of owner registrations and inspections also match; the one exception (Bertie County, NC, after Matthew) differs by one registration and one inspection, with no difference in dollar amounts.
+FEMA's original owner records (OpenFEMA `HousingAssistanceOwners` v2) were downloaded again in a web browser and summed by county using separately written code (`analysis/verify_county_table.py`; results in `analysis/results_verify/`). County names were converted to FIPS codes using the Census Bureau's 2020 county code list. The recount (`analysis/check_copy/fema_owner_recount.csv`) was then compared with the model data for every county. All 666 county-hurricane records match exactly on house damage, FEMA repair aid and unmet need (to the cent). For 665 of 666 records, the numbers of owner registrations and inspections also match; the one exception (Bertie County, NC, after Matthew) differs by one registration and one inspection, with no difference in dollar amounts.
 
 ## Demo
 
