@@ -1,0 +1,4 @@
+test,predictive_value_clean,power_95_low,power_95_high,county_MAE,times_chosen_Q,times_chosen_T,times_chosen_N
+Test 1,0.114,0.015,0.252,7281036,7,10,0
+Test 2,0.135,0.032,0.279,7107569,0,17,0
+Test 3,0.116,0.013,0.254,7269727,4,13,0

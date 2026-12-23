@@ -7,9 +7,9 @@ Tests: T1 = Hazus + wind; T2 = + NOAA flood records; T3 = + SVI + SLOSH surge fo
 ## Files
 
 - `storm_totals_off_by.csv`: for each hurricane, actual owner unmet need ($ millions) and how far off each model's storm total was.
-  Positive = too high (2.0 means twice the actual), negative = too low (-2.0 means half the actual).
+  Shown as percent off: 100 x (predicted - actual) / actual. Positive = too high (+100 means twice the actual), negative = too low (-50 means half the actual, -90 means 10 times too low). Rebuilt by `analysis/percent_off_tables.py`.
 - `county_ranking_within_storm.csv`: Spearman rank correlation between predicted and actual county unmet need inside each hurricane (1 = counties in exactly the right order). Not available for NeedCast-N, whose county predictions were not saved.
-- `by_hurricane_all_models.csv`: everything in one long table (storm totals, county error and county ranking for R, P and T; storm totals for N).
+- `by_hurricane_all_models.csv`: everything in one long table (storm totals, percent off, county error and county ranking for R, P and T; storm totals and percent off for N).
 
 Built from `results_unmet/`, `results_unmet_flood/`, `results_unmet_early/` and `results_mlp/` (no new model runs).
 

@@ -6,7 +6,7 @@ for the average (Poisson loss) or work on a log scale. Because county unmet need
 $1M, average about $8.5M), a constant guess of the training median beat every original model on county error.
 These versions aim for the median, as that score rewards:
   R-med  ratio chosen to minimise total absolute error on the training counties (weighted median of need / Hazus loss)
-  P-med  quantile regression at the median (scikit-learn QuantileRegressor, alpha 0.01, same inputs as NeedCast-P)
+  Q-med  quantile regression (NeedCast-Q) at the median (scikit-learn QuantileRegressor, alpha 0.01, same inputs as NeedCast-P)
   T-med  boosted trees with absolute-error loss (same settings as NeedCast-T otherwise)
   N-med  neural network trained on absolute error (run_mlp_median.py; run that first)
 Each hurricane held out in turn. Compared with the median guess (training median for every county).
@@ -75,7 +75,7 @@ for n, (name, feats) in enumerate(TESTS.items(), 1):
         T[te] = HistGradientBoostingRegressor(loss="absolute_error", max_iter=200, max_depth=3, learning_rate=0.05,
                                               min_samples_leaf=20, random_state=0).fit(X[tr], y[tr]).predict(X[te])
     preds[f"R_med_test{n}"] = np.round(ratio)
-    preds[f"P_med_test{n}"] = np.round(np.clip(P, 0, None))
+    preds[f"Q_med_test{n}"] = np.round(np.clip(P, 0, None))
     preds[f"T_med_test{n}"] = np.round(np.clip(T, 0, None))
     preds[f"N_med_test{n}"] = mlp[f"pred_mlp_median_test{n}"].values
 preds.to_csv(os.path.join(OUT, "predictions_held_out.csv"), index=False)
@@ -84,13 +84,14 @@ ids = {s: np.where(sid == s)[0] for s in np.unique(sid)}
 keys = list(ids)
 rows, per = [], []
 for n, name in enumerate(TESTS, 1):
-    M = {m: preds[f"{m}_med_test{n}"].values.astype(float) for m in "RPTN"}
-    M["Ensemble (max of 4)"] = np.max([M[m] for m in "RPTN"], axis=0)
+    M = {m: preds[f"{m}_med_test{n}"].values.astype(float) for m in "RQTN"}
+    full, boots = {}, {}
     for m, p in M.items():
         def power(idx):
             return 1 - np.abs(p[idx] - y[idx]).mean() / np.abs(guess[idx] - y[idx]).mean()
         rng = np.random.default_rng(0)
         boot = [power(np.concatenate([ids[s] for s in rng.choice(keys, len(keys), replace=True)])) for _ in range(2000)]
+        full[m], boots[m] = power(np.arange(len(y))), np.array(boot)
         tot = pd.DataFrame({"s": sid, "p": p, "y": y}).groupby("s").sum()
         label = f"NeedCast-{m} (median)" if len(m) == 1 else m
         rows.append({"test": name, "model": label, "county_MAE": round(np.abs(p - y).mean()),
@@ -102,15 +103,23 @@ for n, name in enumerate(TESTS, 1):
         for s, idx in ids.items():
             a, pt = y[idx].sum(), p[idx].sum()
             per.append({"storm_id": s, "test": name, "model": label, "counties": len(idx), "actual_total": round(a),
-                        "predicted_total": round(pt), "off_by": round(pt / a, 1) if pt >= a else round(-a / max(pt, 1), 1),
+                        "predicted_total": round(pt), "percent_off": round(100 * (pt - a) / a),
                         "county_MAE": round(np.abs(p[idx] - y[idx]).mean()),
                         "spearman_within_storm": round(spearmanr(p[idx], y[idx])[0], 2) if len(idx) >= 5 and np.unique(p[idx]).size > 1 else np.nan})
+    # Predictive value of this test's data: the best power among the models that use it (Q, T, N),
+    # taking the max in each resample too (same resamples for every model). R uses Hazus only.
+    best = max("QTN", key=lambda m: full[m])
+    bmax = np.max([boots[m] for m in "QTN"], axis=0)
+    rows.append({"test": name, "model": "Predictive value of the data (best of Q, T, N)",
+                 "power_vs_median_guess": round(full[best], 3),
+                 "power_95_low": round(np.percentile(bmax, 2.5), 3), "power_95_high": round(np.percentile(bmax, 97.5), 3),
+                 "best_model": f"NeedCast-{best} (median)"})
 gb = np.abs(guess - y).mean()
 summ = pd.DataFrame(rows)
 summ.to_csv(os.path.join(OUT, "summary.csv"), index=False)
 per = pd.DataFrame(per).sort_values(["test", "model", "actual_total"], ascending=[True, True, False])
 per.to_csv(os.path.join(OUT, "by_hurricane.csv"), index=False)
-wide = per.pivot_table(index="storm_id", columns=["test", "model"], values="off_by")
+wide = per.pivot_table(index="storm_id", columns=["test", "model"], values="percent_off").round().astype(int)
 wide.columns = [f"{m.replace('NeedCast-', '').replace(' (median)', '')}_{t.replace('Test ', 'T')}" for t, m in wide.columns]
 act = per.drop_duplicates("storm_id").set_index("storm_id")[["counties", "actual_total"]]
 wide = act.join(wide).sort_values("actual_total", ascending=False)

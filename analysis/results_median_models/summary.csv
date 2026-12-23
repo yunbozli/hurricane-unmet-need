@@ -1,16 +1,16 @@
-test,model,county_MAE,power_vs_median_guess,power_95_low,power_95_high,spearman,storm_total_error_median,harvey_predicted
-Test 1,NeedCast-R (median),7334626,0.108,0.046,0.211,0.629,0.805,40330460
-Test 1,NeedCast-P (median),7293428,0.113,0.021,0.249,0.628,0.534,72813334
-Test 1,NeedCast-T (median),7165774,0.128,0.029,0.267,0.564,0.509,87199660
-Test 1,NeedCast-N (median),8081606,0.017,-0.242,0.165,0.495,0.617,138427350
-Test 1,Ensemble (max of 4),8380397,-0.02,-0.312,0.129,0.539,0.798,149751006
-Test 2,NeedCast-R (median),7334626,0.108,0.046,0.211,0.629,0.805,40330460
-Test 2,NeedCast-P (median),7316340,0.11,0.021,0.242,0.624,0.563,78877739
-Test 2,NeedCast-T (median),7107569,0.135,0.032,0.279,0.594,0.564,93522886
-Test 2,NeedCast-N (median),9097613,-0.107,-0.611,0.121,0.419,0.761,203820169
-Test 2,Ensemble (max of 4),9318418,-0.134,-0.701,0.115,0.517,0.754,215479965
-Test 3,NeedCast-R (median),7334626,0.108,0.046,0.211,0.629,0.805,40330460
-Test 3,NeedCast-P (median),7307186,0.111,0.019,0.246,0.617,0.537,71347978
-Test 3,NeedCast-T (median),7210762,0.123,0.024,0.264,0.527,0.598,104127349
-Test 3,NeedCast-N (median),8852439,-0.077,-0.575,0.167,0.432,0.886,126861638
-Test 3,Ensemble (max of 4),9293384,-0.131,-0.692,0.108,0.487,0.835,142740772
+test,model,county_MAE,power_vs_median_guess,power_95_low,power_95_high,spearman,storm_total_error_median,harvey_predicted,best_model
+Test 1,NeedCast-R (median),7334626.0,0.108,0.046,0.211,0.629,0.805,40330460.0,
+Test 1,NeedCast-Q (median),7293428.0,0.113,0.021,0.249,0.628,0.534,72813334.0,
+Test 1,NeedCast-T (median),7165774.0,0.128,0.029,0.267,0.564,0.509,87199660.0,
+Test 1,NeedCast-N (median),8081606.0,0.017,-0.242,0.165,0.495,0.617,138427350.0,
+Test 1,"Predictive value of the data (best of Q, T, N)",,0.128,0.031,0.267,,,,NeedCast-T (median)
+Test 2,NeedCast-R (median),7334626.0,0.108,0.046,0.211,0.629,0.805,40330460.0,
+Test 2,NeedCast-Q (median),7316340.0,0.11,0.021,0.242,0.624,0.563,78877739.0,
+Test 2,NeedCast-T (median),7107569.0,0.135,0.032,0.279,0.594,0.564,93522886.0,
+Test 2,NeedCast-N (median),9097613.0,-0.107,-0.611,0.121,0.419,0.761,203820169.0,
+Test 2,"Predictive value of the data (best of Q, T, N)",,0.135,0.034,0.279,,,,NeedCast-T (median)
+Test 3,NeedCast-R (median),7334626.0,0.108,0.046,0.211,0.629,0.805,40330460.0,
+Test 3,NeedCast-Q (median),7307186.0,0.111,0.019,0.246,0.617,0.537,71347978.0,
+Test 3,NeedCast-T (median),7210762.0,0.123,0.024,0.264,0.527,0.598,104127349.0,
+Test 3,NeedCast-N (median),8852439.0,-0.077,-0.575,0.167,0.432,0.886,126861638.0,
+Test 3,"Predictive value of the data (best of Q, T, N)",,0.123,0.028,0.265,,,,NeedCast-T (median)

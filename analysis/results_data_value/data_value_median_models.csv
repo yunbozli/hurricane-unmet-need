@@ -1,0 +1,8 @@
+data_set,available,columns_added,MAE_simple_guess,MAE_R,MAE_Q,MAE_T,MAE_N,power_Q,power_T,power_N,predictive_value,pv_95_low,pv_95_high,best_model
+Hazus + wind only (baseline),soon after landfall,,8219256,7334626,7293428,7165774,8081606,0.113,0.128,0.017,0.128,0.031,0.267,NeedCast-T (median)
++ FEMA damage counts (positive control),weeks after landfall,fema_owner_registrations fema_owner_inspected fema_owner_damage_over_30k,8219256,7334626,6487232,4341504,3514194,0.211,0.472,0.572,0.572,0.469,0.684,NeedCast-N (median)
++ Storm track,hours to days after (forecast version before),track_dist_km track_hours_within_150km track_speed_at_closest_kt track_signed_dist_km,8219256,7334626,7308086,7080897,7881441,0.111,0.138,0.041,0.138,0.04,0.283,NeedCast-T (median)
++ NOAA flood records (Test 2),months after,n_flood_events noaa_flood_damage n_surge_events noaa_surge_damage,8219256,7334626,7316340,7107569,9097613,0.11,0.135,-0.107,0.135,0.034,0.279,NeedCast-T (median)
++ Rainfall forecast (72 h),1 day before landfall (11 of 17 storms),qpf72_mean_in qpf72_max_in,8219256,7334626,7281279,7299124,8243028,0.114,0.112,-0.003,0.114,0.033,0.249,NeedCast-Q (median)
++ SVI + surge forecast (Test 3),before landfall,svi_overall svi_socioeconomic svi_pct_65plus svi_pct_mobile_homes slosh_surge_ft,8219256,7334626,7307186,7210762,8852439,0.111,0.123,-0.077,0.123,0.028,0.265,NeedCast-T (median)
++ FEMA flood-risk scores (NRI),before landfall (fixed),nri_inland_flood_eal_buildings nri_inland_flood_risk_score nri_coastal_flood_eal_buildings nri_coastal_flood_risk_score,8219256,7334626,7298659,7211034,8546638,0.112,0.123,-0.04,0.123,0.025,0.267,NeedCast-T (median)

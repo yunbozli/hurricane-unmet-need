@@ -141,12 +141,59 @@ When the models instead aim for the median (`analysis/run_mlp_median.py`, `analy
 | Median-aiming model | Test 1 | Test 2 | Test 3 |
 |---|---|---|---|
 | NeedCast-R (ratio chosen for lowest absolute error) | +10.8% (4.6% to 21.1%) | same | same |
-| NeedCast-P (quantile regression) | +11.3% (2.1% to 24.9%) | +11.0% | +11.1% |
+| NeedCast-Q (quantile regression) | +11.3% (2.1% to 24.9%) | +11.0% | +11.1% |
 | NeedCast-T (absolute-error trees) | +12.8% (2.9% to 26.7%) | +13.5% (3.2% to 27.9%) | +12.3% |
 | NeedCast-N (absolute-error network) | +1.7% (−24% to +17%) | −10.7% | −7.7% |
-| Highest of the four (each county takes the largest estimate) | −2.0% (−31.2% to +12.9%) | −13.4% | −13.1% |
+| **Predictive value of the data** (best of Q, T, N in each test) | +12.8% (3.1% to 26.7%) | +13.5% (3.4% to 27.9%) | +12.3% (2.8% to 26.5%) |
 
 So the early data does carry information, but adding flood records or SVI and surge still barely changes it, and Harvey is still predicted at only $40M–$204M. Per-hurricane tables for these models: `analysis/results_median_models/by_hurricane.csv` and `storm_totals_off_by.csv`.
+
+### Independent check of the county data set
+
+`analysis/verify_county_table.py` (results `analysis/results_verify/`). To check that `county_table.csv` was put together correctly, FEMA's original owner records (OpenFEMA `HousingAssistanceOwners` v2, every record for each storm's disaster numbers) were downloaded again in a web browser and added up by county with separate code written in JavaScript, not the Python builder. County names were turned into FIPS codes with the Census Bureau's 2020 county code list instead of FEMA's declaration list. The recount is `analysis/check_copy/fema_owner_recount.csv`; the script compares every county, number by number (dollars to the cent, counts exactly).
+
+| Number | Counties used in the models that match (of 666) |
+|---|---|
+| Owner home damage (totalDamage) | 666 |
+| FEMA repair/replace aid (repairReplaceAmount) | 666 |
+| Owner unmet need | 666 |
+| Valid registrations | 665 |
+| Homes inspected | 665 |
+
+The one difference is Bertie County, NC (Matthew): one registration and one inspection, with no difference in dollars. In 5 Puerto Rico counties after Irma, FEMA's repair aid was larger than the inspected damage; `county_table.csv` sets unmet need to $0 there, as the builder intends. Three rows in `county_table.csv` with no county code (tribal-land records, code ending in 000) are outside the Hazus area and not used in the models. The Hazus numbers were not rechecked this way.
+
+### Predictive value of every data set (added after the main tests)
+
+`analysis/data_value_median.py` (results `analysis/results_data_value/data_value_median_models.csv`). For each data set, the median-aiming NeedCast-Q, -T and -N are trained with each hurricane held out. Predictive value = max over Q, T, N of 1 − (model county error / simple-guess county error); the simple guess (training median for every county) has a county error of $8.22M. 95% ranges take the max within each of 2,000 resamples of whole hurricanes.
+
+| Data | When it exists | County error, Q | County error, T | County error, N | Predictive value (95% range) | Best | Change vs Hazus + wind |
+|---|---|---|---|---|---|---|---|
+| Hazus + wind only (baseline) | soon after landfall | $7.29M | $7.17M | $8.08M | **+12.8%** (+3.1% to +26.7%) | NeedCast-T | — |
+| + FEMA damage counts (positive control) | weeks after landfall | $6.49M | $4.34M | $3.51M | **+57.2%** (+46.9% to +68.4%) | NeedCast-N | +44.4 pts |
+| + Storm track | hours to days after (forecast version before) | $7.31M | $7.08M | $7.88M | **+13.8%** (+4.0% to +28.3%) | NeedCast-T | +1.0 pts |
+| + NOAA flood records (Test 2) | months after | $7.32M | $7.11M | $9.10M | **+13.5%** (+3.4% to +27.9%) | NeedCast-T | +0.7 pts |
+| + Rainfall forecast (72 h) | 1 day before landfall (11 of 17 storms) | $7.28M | $7.30M | $8.24M | **+11.4%** (+3.3% to +24.9%) | NeedCast-Q | −1.4 pts |
+| + SVI + surge forecast (Test 3) | before landfall | $7.31M | $7.21M | $8.85M | **+12.3%** (+2.8% to +26.5%) | NeedCast-T | −0.5 pts |
+| + FEMA flood-risk scores (NRI) | before landfall (fixed) | $7.30M | $7.21M | $8.55M | **+12.3%** (+2.5% to +26.7%) | NeedCast-T | −0.5 pts |
+
+Only FEMA damage counts raise the predictive value much above Hazus + wind alone; every other data set moves it by about a point or less, and the rainfall forecast, SVI + surge and flood-risk scores slightly lower it.
+
+Rainfall forecast with the original (average-aiming) models (`analysis/rain_original_models.py`, results `analysis/results_data_value/rain_original_models.csv`; same settings as the main tests, each hurricane held out). Power = 1 − (model county error / simple-guess county error, $8.22M); predictive value = best of P, T, N.
+
+| Data | County error, P | County error, T | County error, N | Predictive value (95% range) | Best | Harvey, P / T / N (actual $1.28B) |
+|---|---|---|---|---|---|---|
+| Hazus + wind only | $11.55M | $9.46M | $9.41M | −14.5% (−46.4% to +10.1%) | NeedCast-N | $139M / $111M / $45M |
+| + Rainfall forecast (72 h) | $12.09M | $8.83M | $9.61M | −7.5% (−48.5% to +14.8%) | NeedCast-T | $134M / $146M / $171M |
+
+Forecast rain lowered NeedCast-T's county error by 6.6% (the same result as the ranking table) but raised NeedCast-P's by 4.7% and NeedCast-N's by 2.2%. All three original models still have a larger county error than the simple guess, with or without rain, because they aim for the average while the county error rewards aiming for the median.
+
+Clean check (`analysis/nested_selection_median.py`, results `analysis/results_median_models/nested_predictive_value.csv`): the model for each held-out hurricane is chosen using only the other 16 hurricanes, so picking the best model gives no head start.
+
+| Test | Predictive value, clean (95% range) | Times each model was chosen |
+|---|---|---|
+| Test 1 | +11.4% (+1.5% to +25.2%) | Q 7, T 10, N 0 |
+| Test 2 | +13.5% (+3.2% to +27.9%) | Q 0, T 17, N 0 |
+| Test 3 | +11.6% (+1.3% to +25.4%) | Q 4, T 13, N 0 |
 
 ### Low / middle / high estimates (added after the main tests)
 
@@ -184,6 +231,10 @@ python3 test_new_data.py rain_forecast/qpf72_county.csv --name rain_forecast_qpf
 python3 test_new_data.py flood_risk_nri/nri_flood_county.csv --name nri_flood_risk   # FEMA National Risk Index flood scores
 python3 test_new_data.py track_features/track_county.csv --name storm_track   # storm track distance, hours nearby, speed
 python3 rank_data_sets.py               # ranking table: every data set scored the same way
+python3 data_value_median.py            # predictive value of every data set, median-aiming models (about 15 min)
+python3 nested_selection_median.py      # clean model choice for Tests 1-3, median-aiming models (about 60 min)
+python3 rain_original_models.py         # original P, T, N with and without forecast rain (about 4 min)
+python3 verify_county_table.py          # compares county_table.csv with an independent recount of FEMA's records
 python3 data_value.py                    # predictive power of each data set vs a median guess
 python3 nested_selection.py              # same, with the model chosen using only the other 16 hurricanes (about 30 min)
 python3 run_mlp_median.py                # median-aiming neural network

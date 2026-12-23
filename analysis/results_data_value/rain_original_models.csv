@@ -1,0 +1,3 @@
+data_set,MAE_simple_guess,MAE_P,power_P,power_P_95_low,power_P_95_high,MAE_T,power_T,power_T_95_low,power_T_95_high,MAE_N,power_N,power_N_95_low,power_N_95_high,predictive_value,pv_95_low,pv_95_high,best_model,harvey_P,harvey_T,harvey_N
+Hazus + wind only (Test 1),8219256,11549199,-0.405,-1.421,-0.012,9455551,-0.15,-0.68,0.078,9409788,-0.145,-0.661,0.092,-0.145,-0.464,0.101,NeedCast-N,138616364,111281222,45480968
++ Rainfall forecast (72 h),8219256,12090065,-0.471,-1.662,-0.02,8831812,-0.075,-0.501,0.147,9614812,-0.17,-0.662,0.08,-0.075,-0.485,0.148,NeedCast-T,133885526,146011152,171026739

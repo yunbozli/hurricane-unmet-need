@@ -1,4 +1,4 @@
-storm,year,state,county_fips,owner_unmet_need,median_guess,R_med_test1,P_med_test1,T_med_test1,N_med_test1,R_med_test2,P_med_test2,T_med_test2,N_med_test2,R_med_test3,P_med_test3,T_med_test3,N_med_test3
+storm,year,state,county_fips,owner_unmet_need,median_guess,R_med_test1,Q_med_test1,T_med_test1,N_med_test1,R_med_test2,Q_med_test2,T_med_test2,N_med_test2,R_med_test3,Q_med_test3,T_med_test3,N_med_test3
 DEBBY,2012,FL,12003,391607.26,1019728.175,0.0,154289.0,0.0,1578274.0,0.0,222950.0,78061.0,2153530.0,0.0,55873.0,14757.0,1734272.0
 DEBBY,2012,FL,12007,134203.89,1019728.175,0.0,180459.0,0.0,1631746.0,0.0,125681.0,76716.0,2060069.0,0.0,81000.0,205299.0,1434411.0
 DEBBY,2012,FL,12017,132123.56999999998,1019728.175,34727.0,854263.0,621361.0,1103097.0,34727.0,476883.0,395156.0,3098411.0,34727.0,846766.0,511670.0,4109327.0
