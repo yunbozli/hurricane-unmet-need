@@ -1,5 +1,9 @@
-model,county_MAE,better_than_ratio,range_95,spearman,storm_total_error_median
-ratio baseline,11337457,,,0.631,0.783
-"boosted, base inputs (Hazus + wind)",9455551,+16.6%,-27.2% to +41.7%,0.492,0.792
-"boosted, base + noaa_flood",8448014,+25.5%,-4.3% to +46.7%,0.573,0.78
-added by noaa_flood,,+8.9%,-0.3% to +29.8%,,
+row,county_MAE,predictive_value,range_95,best_model
+simple guess (median of training counties),8219256,,,
+"NeedCast-Q, Hazus + wind",7293428,,,
+"NeedCast-T, Hazus + wind",7165774,,,
+"Predictive Value, Hazus + wind",,+12.8%,+3.1% to +26.7%,NeedCast-T
+"NeedCast-Q, Hazus + wind + noaa_flood",7316340,,,
+"NeedCast-T, Hazus + wind + noaa_flood",7107569,,,
+"Predictive Value, Hazus + wind + noaa_flood",,+13.5%,+3.4% to +27.9%,NeedCast-T
+added by noaa_flood,,+0.7%,-0.7% to +1.6%,

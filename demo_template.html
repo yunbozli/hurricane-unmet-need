@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeedCast: Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0 auto;max-width:1000px;padding:16px;font:16px/1.5 Arial,Helvetica,sans-serif;background:light-dark(#fff,#1b1b1b);color:light-dark(#111,#eee)}
+*{box-sizing:border-box;min-width:0}
+h1{font-size:28px;margin:8px 0 0}
+.sub{font-size:18px;margin:0 0 12px}
+h2{font-size:21px;margin:32px 0 8px;border-bottom:2px solid light-dark(#ccc,#444);padding-bottom:4px}
+p,li{max-width:75ch}
+.note{font-size:14px;color:light-dark(#555,#aaa)}
+.scroll{overflow-x:auto;border:1px solid light-dark(#ccc,#444);max-height:480px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid light-dark(#ccc,#444);padding:4px 6px;text-align:right;white-space:nowrap}
+th{background:light-dark(#eee,#2a2a2a);cursor:pointer;position:sticky;top:0;z-index:1}
+td:first-child,th:first-child{text-align:left}
+tr.big td{background:light-dark(#fde2e1,#3d2221)}
+th.used{background:light-dark(#d9ecff,#1f3347)}
+td.used{background:light-dark(#f0f7ff,#1c2733)}
+.wrap td,.wrap th{white-space:normal}
+svg{width:100%;display:block;border:1px solid light-dark(#ccc,#444)}
+svg text{font:12px Arial,sans-serif;fill:currentColor}
+select{font:inherit;font-size:16px;padding:6px 8px;min-height:40px;max-width:100%}
+.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end;padding:10px;border:1px solid light-dark(#999,#666);background:light-dark(#f7f7f7,#242424);position:sticky;top:0;z-index:5}
+.controls label{font-size:14px;display:block}
+pre{background:light-dark(#f4f4f4,#262626);padding:8px;overflow-x:auto;font-size:14px}
+.warn{border-left:4px solid #c0392b;padding:6px 10px;background:light-dark(#fdf0ef,#2e1c1b)}
+</style>
+</head>
+<body>
+<h1>NeedCast</h1>
+<p class="sub">Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</p>
+<p>Following a hurricane, FEMA inspects houses and pays to repair some of them. <b>Owner unmet need</b> is the part of this inspected damage that was not paid for by FEMA (FEMA totalDamage minus repairReplaceAmount), summed for each county. HUD then uses this information to determine how much recovery funding to provide to each state. However, the real information takes many months to become available. NeedCast identifies which data (available soon after a hurricane) can be used to estimate unmet need early.</p>
+<p>We created eight sets of datasets and scored them using three models aimed at estimating the median (NeedCast-Q, NeedCast-T and NeedCast-N). Every number on this page comes from a test where the model never saw that hurricane: it was trained on the other 16. For each set we report its <b>Predictive Value (PV)</b>: how much better the best model is than a simple guess (the median unmet need of the 16 training hurricanes, given to all counties).</p>
+<p class="warn"><b>Main finding:</b> only FEMA's damage counts (available weeks after landfall) clearly helped to estimate unmet need (PV = 57.2% vs. 12.8% for Hazus + wind). No pre-landfall data clearly helped. Further, all models severely underestimated the largest flood-causing storms (for example, Harvey 2017, $1.28B, and Ian 2022). A low estimate must never be used to reduce aid.</p>
+<p class="note">Team MBHS-TRAIL, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. 666 counties from 17 hurricanes (2012 to 2022). Only owners are included, because FEMA's public data record damage costs only for owners. Code and data: <a href="https://github.com/yunbozli/hurricane-unmet-need">github.com/yunbozli/hurricane-unmet-need</a>.</p>
+
+<div class="controls">
+  <div><label for="setSel">Set of datasets (parts 1 to 3)</label><select id="setSel"></select></div>
+  <div><label for="modelSel">Model</label><select id="modelSel">
+    <option value="0">NeedCast-Q (quantile regression)</option>
+    <option value="1" selected>NeedCast-T (boosted trees)</option>
+    <option value="2">NeedCast-N (neural network)</option></select></div>
+</div>
+
+<h2>1. Whole storms (17 hurricanes)</h2>
+<p class="note">Totals are sums of the county estimates, with that hurricane held out. Simple guess = the training median for all counties. Rows in red: the model was off by more than 3&times;. Click a column header to sort.</p>
+<div class="scroll"><table id="storms"></table></div>
+
+<h2>2. Counties for one hurricane</h2>
+<p><label for="hurSel">Hurricane </label><select id="hurSel"></select></p>
+<p class="note">All 31 inputs used in any set are shown. Blue columns are those used by the selected set. Blank means the data were not available (for example, rainfall forecasts are available for 11 of the 17 hurricanes, and the surge forecast does not cover Puerto Rico).</p>
+<div class="scroll"><table id="counties"></table></div>
+
+<h2>3. Estimated vs. actual (all 666 counties)</h2>
+<p class="note">Each dot represents one held-out county. Both axes are logarithmic, and the line marks a perfect estimate. Counties with $0 are plotted at the bottom or left edge.</p>
+<svg id="scatter" viewBox="0 0 900 460" role="img" aria-label="Scatter plot of estimated versus actual county unmet need"></svg>
+<p id="scatterNote" class="note"></p>
+
+<h2>4. Which data helped? (key finding)</h2>
+<p>Each set adds one dataset to Set 1 (Hazus + IBTrACS wind), except Set 8, which leaves out Hazus. For each model, the typical county error (MAE) is given, along with the set's Predictive Value: the best of NeedCast-Q, -T and -N compared to the simple guess (PV = 1 &minus; model MAE / simple-guess MAE). The simple guess has a typical county error of $8.22M for every set. 95% ranges are obtained by resampling the 17 hurricanes 2,000 times and taking the best model in each resample.</p>
+<div class="scroll" style="max-height:none"><table id="pvtable" class="wrap"></table></div>
+<svg id="pvchart" viewBox="0 0 900 380" role="img" aria-label="Predictive Value of each set with 95% ranges"></svg>
+<ul>
+<li>Only FEMA damage counts (Set 7, the positive control) clearly helped. These data become available weeks after a hurricane and are very close to the correct answer, demonstrating that NeedCast can recognize useful data where it exists.</li>
+<li>Every other added dataset changed PV by around 1 percentage point or less, and the 95% ranges largely overlapped with that of Set 1, indicating that none provided clearly useful additional information. NOAA's flood information is published months after a storm, and some of its damage figures may come from emergency officials who refer to FEMA's information, so Set 2 is an upper bound on what flood information could add, not early information.</li>
+</ul>
+
+<h2>5. Test your own data</h2>
+<p>Have a county dataset that might help (for example, measured rainfall, flood maps or power outages)? Our data tester runs the same fair test on it: NeedCast-Q and -T are trained both with and without your data (add <code>--with-nn</code> to also train NeedCast-N, which is slower), and the tester reports the PV of Hazus + wind with your data and how much your data added, each with a 95% range. It reproduces the table above: Set 2 (NOAA flood records) added +0.7 points (95% range &minus;0.7 to +1.6) and Set 3 (SVI + surge forecast) &minus;0.5 points (&minus;2.9 to +1.9).</p>
+<pre>cd analysis
+python3 test_new_data.py my_data.csv --name my_data</pre>
+<p>A CSV file with a <code>county_fips</code> column is required, plus <code>storm</code> and <code>year</code> columns if the data vary by storm. All other numeric columns are tested. Before using any result for early estimates, confirm that the data would have been available by the time of landfall. Code: <code>analysis/test_new_data.py</code>.</p>
+
+<h2>Limits and safety</h2>
+<ul>
+<li>With just 17 hurricanes, the 95% ranges are wide. "No clear benefit" means we found no evidence that a dataset helps, not that it can never help.</li>
+<li>369 NOAA surge events could not be matched to counties because forecast zones have changed since 2012.</li>
+<li>Some "early" data were not truly available at landfall. IBTrACS wind and storm tracks are final best-track records, produced after a storm. Some Hazus analyses may also have been carried out after landfall. For 2012 storms, the nearest SVI edition is from 2014. Using only forecasts available before landfall would likely make the models perform worse, not better.</li>
+<li>Unmet need may be underestimated in lower-income areas, where fewer people may apply for FEMA assistance. Data for Puerto Rico and the U.S. Virgin Islands are incomplete.</li>
+<li>NeedCast is for general planning only. It never examines specific people or houses, and a low estimate must never be used to reduce aid.</li>
+</ul>
+<p class="note">Data: FEMA OpenFEMA Housing Assistance (owners), FEMA Hazus Loss Library, NOAA IBTrACS v04r01, NOAA Storm Events, CDC/ATSDR SVI, NHC P-Surge, WPC QPF / NDFD, FEMA National Risk Index v1.20 and U.S. Census county boundaries. Models: scikit-learn and NumPy.</p>
+
+<script>
+const D = /*DATA*/;
+const NAMES = ["Hazus loss","Hazus homes affected","Hazus minor damage","Hazus major damage","Hazus destroyed","Hazus displaced households","Hazus shelter needs","Households","Max wind near land (kt)",
+"NOAA flood events","NOAA flood $","NOAA surge events","NOAA surge $",
+"SVI overall","SVI socioeconomic","% age 65+","% mobile homes","Surge forecast (ft)",
+"Rain forecast, mean (in)","Rain forecast, max (in)",
+"NRI inland flood loss ($/yr)","NRI inland flood score","NRI coastal flood loss ($/yr)","NRI coastal flood score",
+"Distance to track (km)","Hours within 150 km","Storm speed (kt)","Signed distance (km)",
+"FEMA registrations","FEMA inspected","FEMA damage > $30k"];
+const MONEY = new Set([0,10,12,20,22]);
+const G = {hz:[0,1,2,3,4,5,6,7], w:[8], noaa:[9,10,11,12], svi:[13,14,15,16], ps:[17], rain:[18,19], nri:[20,21,22,23], trk:[24,25,26,27], fema:[28,29,30]};
+const USED = {1:[...G.hz,...G.w],2:[...G.hz,...G.w,...G.noaa],3:[...G.hz,...G.w,...G.svi,...G.ps],4:[...G.hz,...G.w,...G.rain],
+  5:[...G.hz,...G.w,...G.nri],6:[...G.hz,...G.w,...G.trk],7:[...G.hz,...G.w,...G.fema],8:[...G.w,...G.svi,...G.rain,...G.ps]};
+const MN = ["NeedCast-Q","NeedCast-T","NeedCast-N"];
+const SHORT = ["Hazus + wind","+ NOAA flood records","+ SVI + surge forecast","+ rainfall forecast","+ flood-risk scores (NRI)","+ storm track","+ FEMA damage counts","wind + SVI + rain + surge (no Hazus)"];
+const $ = id => document.getElementById(id);
+function money(v){ if(v==null) return ""; const a=Math.abs(v);
+  if(a>=1e9) return "$"+(v/1e9).toFixed(2)+"B"; if(a>=1e6) return "$"+(v/1e6).toFixed(1)+"M"; if(a>=1e3) return "$"+Math.round(v/1e3)+"k"; return "$"+Math.round(v); }
+function m2(v){ return "$"+(v/1e6).toFixed(2)+"M"; }
+function val(i,v){ if(v==null) return ""; if(MONEY.has(i)) return money(v); if(Math.abs(v)>=100) return Math.round(v).toLocaleString(); return (Math.round(v*100)/100).toString(); }
+function offBy(p,y){ if(y<=0) return {txt:"", r:1}; if(p<=0) return {txt:"all missed", r:99}; const r=p/y; return r>=1?{txt:r.toFixed(1)+"× high", r}:{txt:(1/r).toFixed(1)+"× low", r:1/r}; }
+function sortable(tbl){ tbl.querySelectorAll("th").forEach((th,ci)=>{ th.onclick=()=>{ const tb=tbl.tBodies[0]; const rows=[...tb.rows];
+  const dir = th.dataset.dir==="d"?1:-1; th.dataset.dir = dir===1?"a":"d";
+  rows.sort((a,b)=>{ const x=a.cells[ci].dataset.v, y=b.cells[ci].dataset.v; const nx=parseFloat(x), ny=parseFloat(y);
+    if(!isNaN(nx)&&!isNaN(ny)) return dir*(nx-ny); return dir*String(a.cells[ci].textContent).localeCompare(b.cells[ci].textContent); });
+  rows.forEach(r=>tb.appendChild(r)); }; }); }
+function cell(txt, v, cls){ return `<td${cls?` class="${cls}"`:""} data-v="${v==null?"":v}">${txt}</td>`; }
+
+const storms = [...new Set(D.rows.map(r=>r.s))];
+const tot = s => D.rows.filter(r=>r.s===s).reduce((a,r)=>a+r.y,0);
+storms.sort((a,b)=>tot(b)-tot(a));
+D.sets.forEach(s=>{ const o=document.createElement("option"); o.value=s.set; o.textContent=`Set ${s.set}: ${s.label}`; $("setSel").appendChild(o); });
+storms.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; $("hurSel").appendChild(o); });
+const cur = ()=>({k:+$("setSel").value, m:+$("modelSel").value});
+
+function drawStorms(){ const {k,m}=cur(); const name=MN[m];
+  let h=`<thead><tr><th>Hurricane</th><th>Counties</th><th>Actual unmet need</th><th>Simple guess</th><th>${name} (Set ${k})</th><th>${name} off by</th></tr></thead><tbody>`;
+  for(const s of storms){ const rs=D.rows.filter(r=>r.s===s); const y=rs.reduce((a,r)=>a+r.y,0), g=rs.reduce((a,r)=>a+r.g,0), p=rs.reduce((a,r)=>a+r.p[k-1][m],0);
+    const o=offBy(p,y); h+=`<tr class="${o.r>3?"big":""}">${cell(s,s)}${cell(rs.length,rs.length)}${cell(money(y),y)}${cell(money(g),g)}${cell(money(p),p)}${cell(o.txt,o.r)}</tr>`; }
+  $("storms").innerHTML=h+"</tbody>"; sortable($("storms")); }
+
+function drawCounties(){ const {k,m}=cur(); const s=$("hurSel").value; const used=new Set(USED[k]);
+  let h=`<thead><tr><th>County (FIPS)</th><th>Actual unmet need</th><th>Simple guess</th><th>${MN[m]} (Set ${k})</th>`+NAMES.map((n,i)=>`<th class="${used.has(i)?"used":""}">${n}</th>`).join("")+"</tr></thead><tbody>";
+  const rs=D.rows.filter(r=>r.s===s).sort((a,b)=>b.y-a.y);
+  for(const r of rs){ const p=r.p[k-1][m];
+    h+="<tr>"+cell(`${r.st} ${r.f}`, r.f)+cell(money(r.y),r.y)+cell(money(r.g),r.g)+cell(money(p),p)+r.x.map((v,i)=>cell(val(i,v),v,used.has(i)?"used":"")).join("")+"</tr>"; }
+  $("counties").innerHTML=h+"</tbody>"; sortable($("counties")); }
+
+function drawScatter(){ const {k,m}=cur(); const W=900,H=460,L=70,B=50,T=15,R=35; const lo=1e3, hi=1e9;
+  const sx=v=>L+(Math.log10(Math.max(v,lo))-3)/6*(W-L-R), sy=v=>H-B-(Math.log10(Math.max(v,lo))-3)/6*(H-B-T);
+  let g=""; for(let e=3;e<=9;e++){ const v=10**e, lab=money(v); g+=`<line x1="${sx(v)}" y1="${T}" x2="${sx(v)}" y2="${H-B}" stroke="#8884"/><text x="${sx(v)}" y="${H-B+16}" text-anchor="middle">${lab}</text>`+
+    `<line x1="${L}" y1="${sy(v)}" x2="${W-R}" y2="${sy(v)}" stroke="#8884"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${lab}</text>`; }
+  g+=`<line x1="${sx(lo)}" y1="${sy(lo)}" x2="${sx(hi)}" y2="${sy(hi)}" stroke="currentColor" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${(W+L)/2}" y="${H-8}" text-anchor="middle">Actual unmet need</text><text transform="translate(16 ${(H-B)/2}) rotate(-90)" text-anchor="middle">${MN[m]} estimate (Set ${k})</text>`;
+  let err=0; for(const r of D.rows){ const p=r.p[k-1][m]; err+=Math.abs(p-r.y); g+=`<circle cx="${sx(r.y).toFixed(1)}" cy="${sy(p).toFixed(1)}" r="3" fill="#2a6fdb" fill-opacity="0.45"><title>${r.s}, ${r.st} ${r.f}: actual ${money(r.y)}, estimate ${money(p)}</title></circle>`; }
+  $("scatter").innerHTML=g;
+  const pv=D.pv[k-1]; $("scatterNote").textContent=`${MN[m]}, Set ${k}: typical county error ${money(err/D.rows.length)} (simple guess: ${money(pv.guess)}).`; }
+
+function drawPV(){ let h=`<thead><tr><th>Set</th><th>Datasets</th><th>When available</th><th>NeedCast-Q MAE</th><th>NeedCast-T MAE</th><th>NeedCast-N MAE</th><th>Predictive Value (95% range)</th><th>Difference from Set 1</th><th>Clean check</th></tr></thead><tbody>`;
+  for(const r of D.pv){ const d=r.set===1?"0":(r.diff>0?"+":"")+r.diff.toFixed(1)+" pts";
+    h+=`<tr>${cell("Set&nbsp;"+r.set,r.set)}${cell(r.label,r.label)}${cell(r.when,r.when)}${cell(m2(r.Q),r.Q)}${cell(m2(r.T),r.T)}${cell(m2(r.N),r.N)}${cell(`${r.pv.toFixed(1)}% (${r.lo.toFixed(1)}% to ${r.hi.toFixed(1)}%)`,r.pv)}${cell(d,r.diff)}${cell(r.clean||"n/a",r.clean)}</tr>`; }
+  $("pvtable").innerHTML=h+"</tbody>"; sortable($("pvtable"));
+  const W=900,H=380,L=300,R=60,T=10,B=40, n=D.pv.length, rh=(H-T-B)/n, xmin=-10,xmax=70, sx=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R);
+  let g=""; for(let v=-10;v<=70;v+=10){ g+=`<line x1="${sx(v)}" y1="${T}" x2="${sx(v)}" y2="${H-B}" stroke="${v===0?"currentColor":"#8884"}"/><text x="${sx(v)}" y="${H-B+16}" text-anchor="middle">${v}%</text>`; }
+  const s1=D.pv[0]; g+=`<rect x="${sx(s1.lo)}" y="${T}" width="${sx(s1.hi)-sx(s1.lo)}" height="${H-T-B}" fill="#2a6fdb" fill-opacity="0.08"/>`;
+  D.pv.forEach((r,i)=>{ const y=T+rh*(i+0.5), c=r.set===7?"#c0392b":(r.set===8?"#777":"#2a6fdb");
+    g+=`<text x="${L-8}" y="${y+4}" text-anchor="end">Set ${r.set}: ${SHORT[r.set-1]}</text>`+
+       `<line x1="${sx(r.lo)}" y1="${y}" x2="${sx(r.hi)}" y2="${y}" stroke="${c}" stroke-width="3"/><circle cx="${sx(r.pv)}" cy="${y}" r="6" fill="${c}"/>`+
+       `<text x="${sx(r.hi)+6}" y="${y+4}">${r.pv.toFixed(1)}%</text>`; });
+  g+=`<text x="${(W+L)/2}" y="${H-6}" text-anchor="middle">Predictive Value (dot) with 95% range (line); shaded band = Set 1's range</text>`;
+  $("pvchart").innerHTML=g; }
+
+function drawAll(){ drawStorms(); drawCounties(); drawScatter(); }
+$("setSel").onchange=drawAll; $("modelSel").onchange=drawAll; $("hurSel").onchange=drawCounties;
+drawAll(); drawPV();
+</script>
+</body>
+</html>

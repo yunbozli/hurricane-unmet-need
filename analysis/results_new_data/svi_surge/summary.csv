@@ -1,5 +1,9 @@
-model,county_MAE,better_than_ratio,range_95,spearman,storm_total_error_median
-ratio baseline,11337457,,,0.631,0.783
-"boosted, base inputs (Hazus + wind)",9455551,+16.6%,-27.2% to +41.7%,0.492,0.792
-"boosted, base + svi_surge",9480125,+16.4%,-35.2% to +50.5%,0.423,0.861
-added by svi_surge,,-0.2%,-15.1% to +11.5%,,
+row,county_MAE,predictive_value,range_95,best_model
+simple guess (median of training counties),8219256,,,
+"NeedCast-Q, Hazus + wind",7293428,,,
+"NeedCast-T, Hazus + wind",7165774,,,
+"Predictive Value, Hazus + wind",,+12.8%,+3.1% to +26.7%,NeedCast-T
+"NeedCast-Q, Hazus + wind + svi_surge",7307186,,,
+"NeedCast-T, Hazus + wind + svi_surge",7210762,,,
+"Predictive Value, Hazus + wind + svi_surge",,+12.3%,+2.8% to +26.5%,NeedCast-T
+added by svi_surge,,-0.5%,-2.9% to +1.9%,
