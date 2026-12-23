@@ -68,7 +68,7 @@ def num(v, nd=0):
 rows = []
 for _, r in d.iterrows():
     row = {"s": f"{r.storm.title()} {r.year}", "st": r.state, "f": r.county_fips,
-           "y": num(r.owner_unmet_need), "g": num(r.median_guess),
+           "y": num(r.owner_unmet_need), "g": num(r.median_guess), "r": num(r.R_med),
            "x": [num(r[c], 3) for c in FEATS]}
     preds = []
     for k, _, tag, _, _ in SETS:
@@ -95,10 +95,12 @@ for k, label, tag, _, when in SETS:
     else:
         lo, hi, clean = nh.pv_95_low * 100, nh.pv_95_high * 100, ""
     pv.append({"set": k, "label": label, "when": when, "Q": m["Q"], "T": m["T"], "N": m["N"], "guess": g,
+               "R": mae(d.R_med.values) if k <= 7 else None,
                "pv": round(100 * (1 - m[best] / g), 1), "lo": lo, "hi": hi, "best": best, "clean": clean})
 base = pv[0]["pv"]
 for r in pv:
     r["diff"] = round(r["pv"] - base, 1)
+    assert r["set"] == 8 or abs(r["R"] - 7.33e6) < 5e3, r
     assert abs(r["pv"] - {1: 12.8, 2: 13.5, 3: 12.3, 4: 11.4, 5: 12.3, 6: 13.8, 7: 57.2, 8: 1.8}[r["set"]]) < 0.051, r
 
 out = {"features": FEATS, "sets": [{"set": k, "label": l, "when": w} for k, l, _, _, w in SETS], "rows": rows, "pv": pv}
