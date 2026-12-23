@@ -1,0 +1,6 @@
+data_set,available,columns_added,MAE_simple_guess,MAE_Q,MAE_T,MAE_N,power_Q,power_T,power_N,predictive_value,pv_95_low,pv_95_high,best_model
+Wind only (no Hazus),soon after landfall,,8219256,8204595,8672217,8801231,0.002,-0.055,-0.071,0.002,-0.015,0.025,NeedCast-Q (median)
+Wind + SVI (no Hazus),before landfall,svi_overall svi_socioeconomic svi_pct_65plus svi_pct_mobile_homes,8219256,8171409,9092296,8942382,0.006,-0.106,-0.088,0.006,-0.013,0.021,NeedCast-Q (median)
+Wind + rainfall forecast (no Hazus),1 day before landfall (11 of 17 storms),qpf72_mean_in qpf72_max_in,8219256,8129770,8610946,8922385,0.011,-0.048,-0.086,0.011,-0.005,0.029,NeedCast-Q (median)
+Wind + surge forecast (no Hazus),before landfall,slosh_surge_ft,8219256,8156061,9428873,8869189,0.008,-0.147,-0.079,0.008,-0.021,0.03,NeedCast-Q (median)
+Wind + SVI + rainfall + surge (no Hazus),before landfall,svi_overall svi_socioeconomic svi_pct_65plus svi_pct_mobile_homes qpf72_mean_in qpf72_max_in slosh_surge_ft,8219256,8073962,9295975,8781105,0.018,-0.131,-0.068,0.018,-0.01,0.042,NeedCast-Q (median)

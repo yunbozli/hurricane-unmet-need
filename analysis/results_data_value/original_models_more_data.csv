@@ -1,0 +1,4 @@
+data_set,columns_added,MAE_simple_guess,MAE_P,power_P,MAE_T,power_T,MAE_N,power_N,predictive_value,pv_95_low,pv_95_high,best_model
++ FEMA damage counts (positive control),fema_owner_registrations fema_owner_inspected fema_owner_damage_over_30k,8219256,1746496,0.788,6384851,0.223,5414018,0.341,0.788,0.671,0.849,NeedCast-P
++ Storm track,track_dist_km track_hours_within_150km track_speed_at_closest_kt track_signed_dist_km,8219256,10408990,-0.266,8161119,0.007,13801007,-0.679,0.007,-0.187,0.198,NeedCast-T
++ FEMA flood-risk scores (NRI),nri_inland_flood_eal_buildings nri_inland_flood_risk_score nri_coastal_flood_eal_buildings nri_coastal_flood_risk_score,8219256,11629720,-0.415,10133800,-0.233,10624587,-0.293,-0.233,-0.814,0.102,NeedCast-T

@@ -1,0 +1,9 @@
+Row,Hazus + wind only,+ NOAA flood records,+ SVI + surge forecast,+ Rainfall forecast,+ FEMA flood-risk scores,+ Storm track,+ FEMA damage counts
+"NeedCast-R (ratio), county error",$11.34M,$11.34M,$11.34M,$11.34M,$11.34M,$11.34M,$11.34M
+NeedCast-P (Poisson regression),$11.55M,$12.02M,$11.84M,$12.09M,$11.63M,$10.41M,$1.75M
+NeedCast-T (Poisson boosted trees),$9.46M,$8.45M,$9.48M,$8.83M,$10.13M,$8.16M,$6.38M
+"NeedCast-N (neural network, log target)",$9.41M,$12.05M,$11.64M,$9.61M,$10.62M,$13.80M,$5.41M
+"Simple guess (training median), county error",$8.22M,$8.22M,$8.22M,$8.22M,$8.22M,$8.22M,$8.22M
+"Predictive value vs simple guess (best model, 95% range)","-14.5% (-46.4% to +10.1%), N","-2.8% (-25.4% to +9.3%), T","-15.3% (-72.6% to +14.6%), T","-7.5% (-48.5% to +14.8%), T","-23.3% (-81.4% to +10.2%), T","+0.7% (-18.7% to +19.8%), T","+78.8% (+67.1% to +84.9%), P"
+Change vs Hazus + wind (percentage points of predictive value),(baseline),+11.7 pts,-0.9 pts,+7.0 pts,-8.8 pts,+15.2 pts,+93.3 pts
+Clean predictive value (model chosen without the held-out hurricane),-22.0% (-98.8% to +7.5%),-2.8% (-25.4% to +8.9%),-15.3% (-73.0% to +14.6%),"-7.5% (-50.1% to +14.7%), R or T only",not run,not run,"+22.3% (-21.3% to +55.2%), R or T only"
