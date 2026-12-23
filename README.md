@@ -1,6 +1,6 @@
 # NeedCast
 
-**Estimating and Evaluating the Importance of Data for Unmet Hurricane Housing Need**
+**Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance**
 
 **Live demo:** open `index.html`, or the GitHub Pages link for this repository.
 
@@ -221,7 +221,7 @@ Median-targeting models:
 | Predictive value vs simple guess (best of Q, T, N) | +12.8% (T) | +13.5% (T) | +12.3% (T) | +11.4% (Q) | +12.3% (T) | +13.8% (T) | +57.2% (N) |
 | Change vs Hazus + wind | — | +0.7 pts | −0.5 pts | −1.4 pts | −0.5 pts | +1.0 pts | +44.4 pts |
 
-The simple guess has a county error of $8.22M in every column. "Predictive value" compares a model with the simple guess; "change vs Hazus + wind" is how much a dataset moves that value compared with Hazus + wind alone. 95% ranges are in the CSV files. The best model was picked after seeing the results; where a clean choice was run (Tests 1 to 3 for both families; rainfall and FEMA counts for the original models, choosing between R and T only), it gave similar values. With the original models, NeedCast-P does very well with the FEMA damage counts, because homes with over $30,000 of inspected damage track unmet need almost directly; these counts are not early data.
+The simple guess has a county error of $8.22M in every column. "Predictive value" compares a model with the simple guess; "change vs Hazus + wind" is how much a dataset moves that value compared with Hazus + wind alone. 95% ranges are in the CSV files. The best model was picked after seeing the results. A clean choice (the model for each held-out hurricane chosen using only the other 16) was run for every median-targeting column and gave similar values: +11.4%, +13.5%, +11.6%, +10.0%, +11.8%, +13.8% and +52.6% (95% ranges in `analysis/results_data_value/full_table_median.csv`; `analysis/nested_more_median.py` and `nested_more_median_finish.py` for the last four, with the slow step for three of them run on a second computer). For the original models it was run for Tests 1 to 3, and for rainfall and FEMA counts choosing between R and T only. With the original models, NeedCast-P does very well with the FEMA damage counts, because homes with over $30,000 of inspected damage track unmet need almost directly; these counts are not early data.
 
 ### Control trials without Hazus (added after the main tests)
 
@@ -237,6 +237,10 @@ The simple guess has a county error of $8.22M in every column. "Predictive value
 | For comparison: Hazus + wind | $7.29M | $7.17M | $8.08M | **+12.8%** (+3.1% to +26.7%) | NeedCast-T |
 
 Without Hazus, no combination of wind, SVI, rainfall and surge forecasts does clearly better than the simple guess (every 95% range includes zero), while Hazus + wind beats it by 12.8%. So almost all of the early estimate's predictive value comes from the Hazus columns. Part of that may be county size: the Hazus columns include the number of households, which the feature weights show the model relies on most.
+
+### County error for each hurricane (added after the main tests)
+
+`analysis/mae_by_hurricane_median.py` (no retraining; reads the saved held-out predictions) writes `analysis/results_data_value/mae_by_hurricane_median.csv`: for each of the 17 held-out hurricanes and each input set (Hazus + wind, the six added datasets, and the five no-Hazus trials), the county error in dollars of NeedCast-Q, -T and -N, NeedCast-R and the simple guess, plus the best model and that hurricane's predictive value (a fraction: 0.10 = 10% lower error than the simple guess). `mae_by_hurricane_median_wide.csv` shows the predictive values side by side, one row per hurricane. With Hazus + wind, the big flood storms barely beat the simple guess (Harvey +1.7%, Sandy +2.3%), several storms do much better (Maria +40%, Laura +39%, Ida +38%), and two small storms are far worse than the guess (Delta, Zeta).
 
 ### Low, middle and high estimates (added after the main tests)
 
@@ -280,6 +284,9 @@ python3 rain_original_models.py         # original P, T, N with and without fore
 python3 original_models_more_data.py    # original P, T, N on FEMA counts, storm track and flood-risk scores (about 5 min)
 python3 full_model_tables.py            # collects the two full tables (no retraining)
 python3 no_hazus_median.py              # control trials without any Hazus columns (about 10 min)
+python3 nested_more_median.py "+ Rainfall forecast (72 h)" "+ FEMA flood-risk scores (NRI)" "+ Storm track" "+ FEMA damage counts (positive control)"   # clean model choice, slow step
+python3 nested_more_median_finish.py     # clean predictive value for those four datasets
+python3 mae_by_hurricane_median.py       # county error for each hurricane, median-targeting models
 python3 verify_county_table.py          # compares county_table.csv with an independent recount of FEMA's records
 python3 data_value.py                    # predictive value of each dataset vs a median guess (original models)
 python3 nested_selection.py              # same, with the model chosen using only the other 16 hurricanes (about 30 min)

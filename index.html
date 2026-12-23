@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeedCast: Estimating Unmet Hurricane Housing Need and Identifying Key Data</title>
+<title>NeedCast: Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</title>
 <meta name="claude:search" content="A simple student-made page for a model that predicts FEMA-recorded owner unmet housing need after hurricanes, county by county, from Hazus damage estimates and NOAA flood records. It has storm totals, a county table, a scatter plot, a form to run the model, and an accuracy table.">
 <style>
 :root{color-scheme:light dark}
@@ -35,7 +35,7 @@ button{width:auto;cursor:pointer;margin-top:6px}
 </head>
 <body>
 <h1>NeedCast</h1>
-<p class="subtitle"><b>Estimating Unmet Hurricane Housing Need and Identifying Key Data</b></p>
+<p class="subtitle"><b>Estimating Unmet Hurricane Housing Need and Assessing Relative Data Importance</b></p>
 <p>After a hurricane, FEMA inspects damaged homes and pays for some repairs. <b>Owner unmet need</b> is the inspected damage that FEMA's repair money did not cover. HUD uses unmet need to decide how much money to provide for recovery, but the real figures take months to become available. Our tool provides an <b>early, county-level estimate</b> of unmet need (part 4) and <b>honestly identifies which data can support that estimate</b>. We tested (part 5) whether FEMA's <b>Hazus</b> damage estimates, the storm's wind, <b>NOAA flood records</b>, the <b>CDC Social Vulnerability Index</b> and NHC's <b>SLOSH-based storm-surge forecast</b> can support it, and the tool can also test any new data (part 6). Every number below comes from a test where the model never saw that hurricane: it was trained on the other 16. <b>What we found:</b> the early estimate is a general guide, but it performs worst where unmet need is greatest, because no data available by landfall shows where flooding occurred. Early flood and rain data would help most to improve it.</p>
 <p class="note">Team MBHS-TRAIL, Montgomery Blair High School. 2027 Presidential SI Challenge, Trailblazer Track. Data for 666 counties from 17 hurricanes (2012 to 2022), from FEMA Housing Assistance, the FEMA Hazus Loss Library and NOAA Storm Events. Only owners are included: FEMA records damage dollars only for owners, not renters.</p>
 

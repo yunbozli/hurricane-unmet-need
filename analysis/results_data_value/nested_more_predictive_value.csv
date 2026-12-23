@@ -1,0 +1,5 @@
+data_set,predictive_value_clean,pv_95_low,pv_95_high,county_MAE,times_chosen_Q,times_chosen_T,times_chosen_N
++ FEMA damage counts (positive control),0.526,0.407,0.668,3893666,0,1,16
++ Storm track,0.138,0.037,0.283,7080897,0,17,0
++ Rainfall forecast (72 h),0.1,0.014,0.221,7394717,5,12,0
++ FEMA flood-risk scores (NRI),0.118,0.005,0.258,7246640,2,15,0

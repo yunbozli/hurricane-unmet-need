@@ -10,7 +10,8 @@ Sources:
   original, clean (nested) PV: results_data_value/data_value_nested.csv (Tests 1-3 choose among R, P, T, N;
            rainfall and FEMA counts among R and T only)
   median-aiming, all 7: results_data_value/data_value_median_models.csv
-  median-aiming, clean (nested) PV: results_median_models/nested_predictive_value.csv (Tests 1-3 only)
+  median-aiming, clean (nested) PV: results_median_models/nested_predictive_value.csv (Tests 1-3) and
+           results_data_value/nested_more_predictive_value.csv (the other four)
 Writes results_data_value/full_table_original.csv and full_table_median.csv.
 """
 import os
@@ -81,6 +82,11 @@ mn = pd.read_csv(os.path.join(HERE, "results_median_models", "nested_predictive_
 for col, t in [(COLS[0], "Test 1"), (COLS[1], "Test 2"), (COLS[2], "Test 3")]:
     r = mn.loc[t]
     med[col]["clean"] = f"{pct(r.predictive_value_clean)} ({pct(r.power_95_low)} to {pct(r.power_95_high)})"
+nm = pd.read_csv(os.path.join(DV, "nested_more_predictive_value.csv")).set_index("data_set")
+for col, name in [(COLS[3], "+ Rainfall forecast (72 h)"), (COLS[4], "+ FEMA flood-risk scores (NRI)"),
+                  (COLS[5], "+ Storm track"), (COLS[6], "+ FEMA damage counts (positive control)")]:
+    r = nm.loc[name]
+    med[col]["clean"] = f"{pct(r.predictive_value_clean)} ({pct(r.pv_95_low)} to {pct(r.pv_95_high)})"
 
 
 def table(D, models, labels):
